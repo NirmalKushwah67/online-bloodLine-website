@@ -1,0 +1,47 @@
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand">
+                    <span style="color: var(--primary);">&#x2665;</span> BloodLine+
+                </div>
+                <p style="font-size: 0.9rem; line-height: 1.6; max-width: 320px;">
+                    A real-time emergency online blood finder & blood donation management system empowering donors,
+                    patients, and healthcare networks to save lives rapidly.
+                </p>
+            </div>
+            <div>
+                <h4 class="footer-title">Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'core:home' %}">Home</a></li>
+                    <li><a href="{% url 'donors:search' %}">Find Blood</a></li>
+                    <li><a href="{% url 'donors:register_donor' %}">Register as Donor</a></li>
+                    <li><a href="{% url 'blood_requests:create' %}">Post Blood Request</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="footer-title">Resources</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'hospitals:list' %}">Hospital Directory</a></li>
+                    <li><a href="{% url 'hospitals:centers' %}">Blood Banks</a></li>
+                    <li><a href="{% url 'core:map' %}">Live Emergency Map</a></li>
+                    <li><a href="{% url 'core:about' %}">About Platform</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="footer-title">Emergency Contact</h4>
+                <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">Helpline: <strong>+91 (800) 108-BLOOD</strong></p>
+                <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">Support: <strong>help@bloodconnect.org</strong></p>
+                <p style="font-size: 0.85rem; color: #64748b;">Available 24 hours a day, 7 days a week.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>&copy; 2026 BloodLine+ All rights reserved Nirmal Kushwah.</div>
+            <div style="display: flex; gap: 1rem;">
+                <a href="{% url 'core:about' %}">Privacy Policy</a>
+                <a href="{% url 'core:about' %}">Terms of Service</a>
+                <a href="{% url 'core:contact' %}">Support</a>
+            </div>
+        </div>
+    </div>
+</footer>

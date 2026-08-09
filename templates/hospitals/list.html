@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospitals & Blood Banks Directory{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
+                Hospitals & Regional Blood Banks
+            </h1>
+            <p style="color: var(--text-secondary);">Browse verified medical facilities, blood bank stock levels, and emergency contacts.</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'hospitals:centers' %}" class="btn btn-outline-primary btn-sm">Regional Blood Banks Only</a>
+            <a href="{% url 'core:map' %}" class="btn btn-primary btn-sm">&#x1F5FA;&#xFE0F; View on Live Map</a>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-card">
+        <form method="GET" action="{% url 'hospitals:list' %}" class="filter-grid">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="q">Hospital Name / Keywords</label>
+                <input type="text" name="q" id="q" value="{{ search_query }}" class="form-control" placeholder="Search hospital name...">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="city">City / Region</label>
+                <input type="text" name="city" id="city" value="{{ selected_city }}" class="form-control" placeholder="e.g. Ahmedabad, Delhi">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="type">Facility Type</label>
+                <select name="type" id="type" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="GOVERNMENT" {% if selected_type == 'GOVERNMENT' %}selected{% endif %}>Government Hospital</option>
+                    <option value="PRIVATE" {% if selected_type == 'PRIVATE' %}selected{% endif %}>Private Multispecialty</option>
+                    <option value="BLOOD_BANK" {% if selected_type == 'BLOOD_BANK' %}selected{% endif %}>Regional Blood Bank</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; align-self: flex-end;">
+                <button type="submit" class="btn btn-primary" id="btnHospitalFilterSubmit">Search</button>
+                <a href="{% url 'hospitals:list' %}" class="btn btn-outline">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Hospitals Grid -->
+    <div class="grid-3">
+        {% for hospital in page_obj %}
+            <div class="donor-card">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+                        <span class="badge badge-info">{{ hospital.get_hospital_type_display }}</span>
+                        {% if hospital.operates_24_7 %}
+                            <span class="badge badge-success">&#x26A1; 24/7 Open</span>
+                        {% endif %}
+                    </div>
+
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.4rem;">
+                        {{ hospital.name }}
+                    </h3>
+
+                    <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+                        <span>&#x1F4CD;</span> {{ hospital.address }}, {{ hospital.city }}
+                    </p>
+
+                    <div class="donor-info">
+                        <div class="donor-info-item">
+                            <span>&#x1F4DE;</span> <strong>Phone:</strong> <a href="tel:{{ hospital.contact_phone }}">{{ hospital.contact_phone }}</a>
+                        </div>
+                        {% if hospital.emergency_phone %}
+                            <div class="donor-info-item">
+                                <span>&#x1F691;</span> <strong>Emergency:</strong> <a href="tel:{{ hospital.emergency_phone }}" style="color: var(--danger); font-weight: 700;">{{ hospital.emergency_phone }}</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+                    <a href="{% url 'hospitals:detail' hospital.pk %}" class="btn btn-outline-primary btn-sm" style="width: 100%;">
+                        View Stock Inventory & Details &rarr;
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <div class="empty-icon">&#x1F3E5;</div>
+                <div class="empty-title">No Hospitals Found</div>
+                <p style="color: var(--text-secondary);">No medical facilities match your search keywords.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+        <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 3rem;">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&city={{ selected_city }}&type={{ selected_type }}" class="btn btn-outline btn-sm">&laquo; Previous</a>
+            {% endif %}
+
+            <span style="padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: 600; align-self: center;">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&city={{ selected_city }}&type={{ selected_type }}" class="btn btn-outline btn-sm">Next &raquo;</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ hospital.name }} - Blood Inventory & Details{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 880px;">
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{% url 'hospitals:list' %}" style="font-weight: 600; font-size: 0.9rem;">&larr; Back to Hospitals List</a>
+    </div>
+
+    <div class="card" style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 1.5rem;">
+            <div>
+                <span class="badge badge-info" style="margin-bottom: 0.5rem;">{{ hospital.get_hospital_type_display }}</span>
+                <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
+                    {{ hospital.name }}
+                </h1>
+                <div style="color: var(--text-secondary); font-size: 0.95rem;">
+                    <span>&#x1F4CD;</span> {{ hospital.address }}, {{ hospital.city }}
+                </div>
+            </div>
+
+            {% if hospital.operates_24_7 %}
+                <span class="badge badge-success" style="font-size: 0.9rem; padding: 0.5rem 1rem;">&#x26A1; 24/7 Emergency Service</span>
+            {% endif %}
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 2rem;">
+            <div style="background: var(--surface); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem;">Contact Information</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 0.4rem;">
+                    <strong>General Phone:</strong> <a href="tel:{{ hospital.contact_phone }}" style="font-weight: 700;">{{ hospital.contact_phone }}</a>
+                </p>
+                {% if hospital.emergency_phone %}
+                    <p style="font-size: 0.9rem; margin-bottom: 0.4rem;">
+                        <strong>Emergency Helpline:</strong> <a href="tel:{{ hospital.emergency_phone }}" style="color: var(--danger); font-weight: 700;">{{ hospital.emergency_phone }}</a>
+                    </p>
+                {% endif %}
+                <p style="font-size: 0.9rem;"><strong>Email:</strong> {{ hospital.email|default:"contact@hospital.org" }}</p>
+            </div>
+
+            <div style="background: var(--surface); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem;">Location & Map</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 0.75rem;"><strong>City:</strong> {{ hospital.city }}, {{ hospital.state }}</p>
+                <a href="{% url 'core:map' %}" class="btn btn-outline-primary btn-sm">&#x1F5FA;&#xFE0F; View Location on Live Map</a>
+            </div>
+        </div>
+
+        <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem;">Available Blood Bank Stock Inventory</h2>
+        <div class="grid-4">
+            {% for stock in stock_levels %}
+                <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem; text-align: center; box-shadow: var(--shadow-sm);">
+                    <div class="blood-type-badge" style="width: 48px; height: 48px; margin: 0 auto 0.75rem auto;">
+                        {{ stock.blood_group }}
+                    </div>
+                    <div style="font-size: 1.6rem; font-weight: 800; color: var(--primary);">
+                        {{ stock.units_available }}
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">
+                        Units Available
+                    </div>
+                </div>
+            {% empty %}
+                <p style="grid-column: 1 / -1; font-size: 0.9rem; color: var(--text-secondary); text-align: center;">
+                    Stock inventory numbers currently updating.
+                </p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

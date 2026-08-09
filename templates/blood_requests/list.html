@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Emergency Blood Requests Directory{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
+                Emergency Blood Requests
+            </h1>
+            <p style="color: var(--text-secondary);">Browse active patient blood requirements and offer immediate help.</p>
+        </div>
+        <a href="{% url 'blood_requests:create' %}" class="btn btn-primary btn-lg" id="btnCreateNewRequest">
+            + Post Emergency Request
+        </a>
+    </div>
+
+    <!-- Filter Form Card -->
+    <div class="filter-card">
+        <form method="GET" action="{% url 'blood_requests:list' %}" class="filter-grid">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="blood_group">Blood Group</label>
+                <select name="blood_group" id="blood_group" class="form-select">
+                    <option value="">All Blood Groups</option>
+                    <option value="A+" {% if selected_blood_group == 'A+' %}selected{% endif %}>A+</option>
+                    <option value="A-" {% if selected_blood_group == 'A-' %}selected{% endif %}>A-</option>
+                    <option value="B+" {% if selected_blood_group == 'B+' %}selected{% endif %}>B+</option>
+                    <option value="B-" {% if selected_blood_group == 'B-' %}selected{% endif %}>B-</option>
+                    <option value="AB+" {% if selected_blood_group == 'AB+' %}selected{% endif %}>AB+</option>
+                    <option value="AB-" {% if selected_blood_group == 'AB-' %}selected{% endif %}>AB-</option>
+                    <option value="O+" {% if selected_blood_group == 'O+' %}selected{% endif %}>O+</option>
+                    <option value="O-" {% if selected_blood_group == 'O-' %}selected{% endif %}>O-</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="city">City / Location</label>
+                <input type="text" name="city" id="city" value="{{ selected_city }}" class="form-control" placeholder="e.g. Ahmedabad, Mumbai">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="urgency">Urgency Level</label>
+                <select name="urgency" id="urgency" class="form-select">
+                    <option value="">All Urgency Levels</option>
+                    <option value="EMERGENCY" {% if selected_urgency == 'EMERGENCY' %}selected{% endif %}>Critical Emergency</option>
+                    <option value="HIGH" {% if selected_urgency == 'HIGH' %}selected{% endif %}>High (24 Hours)</option>
+                    <option value="MEDIUM" {% if selected_urgency == 'MEDIUM' %}selected{% endif %}>Medium (48 Hours)</option>
+                    <option value="LOW" {% if selected_urgency == 'LOW' %}selected{% endif %}>Low (Routine)</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="status">Status</label>
+                <select name="status" id="status" class="form-select">
+                    <option value="ACTIVE" {% if selected_status == 'ACTIVE' %}selected{% endif %}>Active & Searching</option>
+                    <option value="FULFILLED" {% if selected_status == 'FULFILLED' %}selected{% endif %}>Fulfilled</option>
+                    <option value="" {% if selected_status == '' %}selected{% endif %}>All Requests</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem;">
+                <button type="submit" class="btn btn-primary" id="btnRequestSearchSubmit">Filter</button>
+                <a href="{% url 'blood_requests:list' %}" class="btn btn-outline">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results List -->
+    <div class="grid-3">
+        {% for req in page_obj %}
+            <div class="donor-card">
+                <div>
+                    <div class="donor-header">
+                        <div>
+                            <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.2rem;">
+                                {{ req.patient_name }}
+                            </h3>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                <span>&#x1F4CD;</span> {{ req.hospital_name }}, {{ req.city }}
+                            </div>
+                        </div>
+                        <div class="blood-type-badge">
+                            {{ req.blood_group }}
+                        </div>
+                    </div>
+
+                    <div class="donor-info">
+                        <div class="donor-info-item">
+                            <span>&#x1F489;</span> <strong>Units Required:</strong> {{ req.units_required }} Unit(s)
+                        </div>
+                        <div class="donor-info-item">
+                            <span>&#x1F4C5;</span> <strong>Required Date:</strong> {{ req.required_date|date:"d M Y" }}
+                        </div>
+                        <div class="donor-info-item">
+                            <span>&#x1F4DE;</span> <strong>Contact Person:</strong> {{ req.contact_name }}
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
+                        <span class="badge {% if req.urgency == 'EMERGENCY' %}badge-danger{% elif req.urgency == 'HIGH' %}badge-warning{% else %}badge-info{% endif %}">
+                            {{ req.get_urgency_display }}
+                        </span>
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">{{ req.created_at|timesince }} ago</span>
+                    </div>
+                    <a href="{% url 'blood_requests:detail' req.pk %}" class="btn btn-primary btn-sm" style="width: 100%;">
+                        View Request & Offer Help
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <div class="empty-icon">&#x26A0;</div>
+                <div class="empty-title">No Requests Found</div>
+                <p style="color: var(--text-secondary);">There are currently no blood requests matching your search filter.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+        <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 3rem;">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&blood_group={{ selected_blood_group }}&city={{ selected_city }}&urgency={{ selected_urgency }}&status={{ selected_status }}" class="btn btn-outline btn-sm">&laquo; Previous</a>
+            {% endif %}
+
+            <span style="padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: 600; align-self: center;">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&blood_group={{ selected_blood_group }}&city={{ selected_city }}&urgency={{ selected_urgency }}&status={{ selected_status }}" class="btn btn-outline btn-sm">Next &raquo;</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

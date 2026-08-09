@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Save Lives with Instant Blood Matching{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div>
+            <div class="hero-badge">
+                <span>&#x2665;</span> 24/7 Emergency Blood Matching Network
+            </div>
+            <h1 class="hero-title">
+                Uniting Donors & Patients to <span>Save Lives</span> Instantly.
+            </h1>
+            <p class="hero-description">
+                BloodConnect+ bridges the critical gap between emergency patients, verified voluntary blood donors, and regional blood banks in real time.
+            </p>
+            <div class="hero-actions">
+                <a href="{% url 'donors:search' %}" class="btn btn-primary btn-lg" id="btnHeroFindBlood">
+                    &#x1F50D; Find Blood Donors
+                </a>
+                <a href="{% url 'donors:register_donor' %}" class="btn btn-outline-primary btn-lg" id="btnHeroBecomeDonor">
+                    &#x2764; Become a Donor
+                </a>
+                <a href="{% url 'blood_requests:create' %}" class="btn btn-outline btn-lg" id="btnHeroPostRequest">
+                    &#x26A0; Post Request
+                </a>
+            </div>
+        </div>
+        <div>
+            <div class="hero-card-preview">
+                <div class="blood-type-badge" style="width: 80px; height: 80px; font-size: 2.2rem; margin: 0 auto 1.25rem auto;">
+                    B+
+                </div>
+                <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem;">Urgent Requirement Nearby</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.25rem;">
+                    Apollo Multispecialty Hospital &bull; 2 Units Needed
+                </p>
+                <div style="display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 1.5rem;">
+                    <span class="badge badge-danger">CRITICAL EMERGENCY</span>
+                    <span class="badge badge-success">Verified</span>
+                </div>
+                <a href="{% url 'blood_requests:list' %}" class="btn btn-primary btn-sm" style="width: 100%;">
+                    Respond to Urgent Need
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Strip -->
+<div class="container">
+    <div class="stats-strip">
+        <div class="stat-card">
+            <div class="stat-number">{{ STAT_TOTAL_DONORS|default:"1,250" }}+</div>
+            <div class="stat-label">Verified Donors</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ STAT_ACTIVE_REQUESTS|default:"28" }}</div>
+            <div class="stat-label">Active Urgent Requests</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ STAT_TOTAL_HOSPITALS|default:"45" }}</div>
+            <div class="stat-label">Partner Hospitals</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ STAT_FULFILLED_REQUESTS|default:"3,480" }}+</div>
+            <div class="stat-label">Lives Saved</div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Emergency Requests Section -->
+<section style="padding: 4rem 0;">
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+            <div>
+                <span style="color: var(--primary); font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em;">Live Emergency Feed</span>
+                <h2 style="font-size: 2rem; font-weight: 800; color: var(--text-primary);">Recent Emergency Requests</h2>
+            </div>
+            <a href="{% url 'blood_requests:list' %}" class="btn btn-outline-primary btn-sm">View All Requests &rarr;</a>
+        </div>
+
+        <div class="grid-3">
+            {% for req in recent_requests %}
+                <div class="donor-card">
+                    <div>
+                        <div class="donor-header">
+                            <div>
+                                <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.2rem;">{{ req.patient_name }}</h3>
+                                <span style="font-size: 0.85rem; color: var(--text-secondary);">{{ req.hospital_name }}</span>
+                            </div>
+                            <div class="blood-type-badge">{{ req.blood_group }}</div>
+                        </div>
+                        <div class="donor-info">
+                            <div class="donor-info-item">
+                                <span>&#x1F4CD;</span> <strong>Location:</strong> {{ req.city }}
+                            </div>
+                            <div class="donor-info-item">
+                                <span>&#x1F4C5;</span> <strong>Needed By:</strong> {{ req.required_date|date:"d M Y" }}
+                            </div>
+                            <div class="donor-info-item">
+                                <span>&#x1F489;</span> <strong>Units Needed:</strong> {{ req.units_required }} Unit(s)
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="badge {% if req.urgency == 'EMERGENCY' %}badge-danger{% else %}badge-warning{% endif %}">
+                                {{ req.get_urgency_display }}
+                            </span>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">{{ req.created_at|timesince }} ago</span>
+                        </div>
+                        <a href="{% url 'blood_requests:detail' req.pk %}" class="btn btn-primary btn-sm" style="width: 100%;">View Request Details</a>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                    <div class="empty-icon">&#x2665;</div>
+                    <div class="empty-title">No Active Requests Right Now</div>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem;">Check back later or register as a donor to receive alerts when a patient needs help.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section style="background: white; padding: 4rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+        <div style="text-align: center; max-width: 650px; margin: 0 auto 3rem auto;">
+            <span style="color: var(--primary); font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em;">Simple Process</span>
+            <h2 style="font-size: 2.1rem; font-weight: 800; color: var(--text-primary); margin-top: 0.3rem;">How BloodConnect+ Works</h2>
+            <p style="color: var(--text-secondary);">Connecting voluntary donors and emergency requesters in four streamlined steps.</p>
+        </div>
+
+        <div class="grid-4">
+            <div style="text-align: center; padding: 1.5rem;">
+                <div style="width: 60px; height: 60px; background: var(--primary-light); color: var(--primary); font-size: 1.5rem; font-weight: 800; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem auto;">1</div>
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Register Profile</h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">Create an account as a donor or requester with your blood group and city location.</p>
+            </div>
+
+            <div style="text-align: center; padding: 1.5rem;">
+                <div style="width: 60px; height: 60px; background: var(--primary-light); color: var(--primary); font-size: 1.5rem; font-weight: 800; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem auto;">2</div>
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Search / Post Need</h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">Search for verified donors by city and group or post an urgent emergency request.</p>
+            </div>
+
+            <div style="text-align: center; padding: 1.5rem;">
+                <div style="width: 60px; height: 60px; background: var(--primary-light); color: var(--primary); font-size: 1.5rem; font-weight: 800; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem auto;">3</div>
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Direct Connect</h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">Connect directly with nearby available donors or hospital blood banks without middle agency delays.</p>
+            </div>
+
+            <div style="text-align: center; padding: 1.5rem;">
+                <div style="width: 60px; height: 60px; background: var(--primary-light); color: var(--primary); font-size: 1.5rem; font-weight: 800; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem auto;">4</div>
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Save a Life</h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">Complete donation at the designated hospital and update status records to keep stats transparent.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Blood Group Compatibility Matrix -->
+<section style="padding: 4rem 0;">
+    <div class="container">
+        <div style="text-align: center; max-width: 650px; margin: 0 auto 2.5rem auto;">
+            <span style="color: var(--primary); font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em;">Medical Guide</span>
+            <h2 style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-top: 0.3rem;">Blood Group Compatibility</h2>
+        </div>
+
+        <div class="blood-matrix">
+            <div class="matrix-item">
+                <h4>O- Negative</h4>
+                <p><strong>Universal Donor:</strong> Can give to ALL blood types (A+, A-, B+, B-, AB+, AB-, O+, O-). Can receive only from O-.</p>
+            </div>
+            <div class="matrix-item">
+                <h4>O+ Positive</h4>
+                <p><strong>Most Common:</strong> Can give to O+, A+, B+, AB+. Can receive from O+ and O-.</p>
+            </div>
+            <div class="matrix-item">
+                <h4>AB+ Positive</h4>
+                <p><strong>Universal Recipient:</strong> Can receive blood from ALL blood groups. Can donate to AB+.</p>
+            </div>
+            <div class="matrix-item">
+                <h4>A+ / B+ Positive</h4>
+                <p>Can give to A+/AB+ or B+/AB+. Can receive from A+/A-/O+/O- or B+/B-/O+/O-.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Emergency Banner CTA -->
+<div class="container">
+    <div class="emergency-banner">
+        <div>
+            <h3>In Need of Emergency Blood Right Now?</h3>
+            <p>Post a request in less than 2 minutes. Nearby registered donors and partner blood centers will be notified.</p>
+        </div>
+        <a href="{% url 'blood_requests:create' %}" class="btn btn-outline" style="background: white; color: var(--primary-dark); font-weight: 800; padding: 0.85rem 1.75rem;">
+            Post Emergency Request &rarr;
+        </a>
+    </div>
+</div>
+{% endblock %}

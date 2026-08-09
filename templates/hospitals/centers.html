@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Regional Blood Banks Directory{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="margin-bottom: 2rem;">
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
+            Regional Blood Banks Directory
+        </h1>
+        <p style="color: var(--text-secondary);">Direct contact directory of accredited blood centers and donor storage facilities.</p>
+    </div>
+
+    <div class="grid-3">
+        {% for center in centers %}
+            <div class="donor-card">
+                <div>
+                    <span class="badge badge-info" style="margin-bottom: 0.5rem;">Blood Storage Bank</span>
+                    <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.3rem;">
+                        {{ center.name }}
+                    </h3>
+                    <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <span>&#x1F4CD;</span> {{ center.address }}, {{ center.city }}
+                    </p>
+                    <div class="donor-info">
+                        <div class="donor-info-item">
+                            <span>&#x1F4DE;</span> <strong>Phone:</strong> <a href="tel:{{ center.contact_phone }}">{{ center.contact_phone }}</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+                    <a href="{% url 'hospitals:detail' center.pk %}" class="btn btn-outline-primary btn-sm" style="width: 100%;">
+                        View Stock & Contact Details &rarr;
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <div class="empty-icon">&#x1F3E5;</div>
+                <div class="empty-title">No Blood Centers Found</div>
+                <p style="color: var(--text-secondary);">Check the main hospital directory for general medical centers.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

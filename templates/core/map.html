@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Live Emergency Blood & Hospital Map{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
+                Live Emergency Map
+            </h1>
+            <p style="color: var(--text-secondary);">Interactive Leaflet + OpenStreetMap view of hospitals, blood banks, and live emergency requirements.</p>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <span style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.35rem;">
+                <span style="width: 12px; height: 12px; background: #c62828; border-radius: 50%; display: inline-block;"></span> Hospital
+            </span>
+            <span style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.35rem;">
+                <span style="width: 12px; height: 12px; background: #2563eb; border-radius: 50%; display: inline-block;"></span> Blood Bank
+            </span>
+        </div>
+    </div>
+
+    <!-- Leaflet Map Container Box -->
+    <div id="leafletMap" class="map-container-box"></div>
+</div>
+{% endblock %}

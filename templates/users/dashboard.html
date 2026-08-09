@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}User Dashboard - BloodConnect+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header Welcome Banner -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
+                Welcome back, {{ user.get_full_name|default:user.username }}!
+            </h1>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                Role: <strong>{{ user.get_user_type_display }}</strong> &bull; Location: <strong>{{ user.city|default:"City Not Set" }}</strong>
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'blood_requests:create' %}" class="btn btn-primary btn-sm">+ Create Blood Request</a>
+            <a href="{% url 'donors:register_donor' %}" class="btn btn-outline-primary btn-sm">Edit Donor Profile</a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="grid-4" style="margin-bottom: 2.5rem;">
+        <div class="card" style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Blood Group</div>
+                <div style="font-size: 1.8rem; font-weight: 800; color: var(--primary);">
+                    {{ user.blood_group|default:"O+" }}
+                </div>
+            </div>
+            <div class="blood-type-badge" style="width: 44px; height: 44px; font-size: 1.1rem;">
+                {{ user.blood_group|default:"O+" }}
+            </div>
+        </div>
+
+        <div class="card" style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Donor Status</div>
+                <div style="margin-top: 0.35rem;">
+                    {% if donor_profile and donor_profile.is_available %}
+                        <span class="badge badge-success">Available</span>
+                    {% else %}
+                        <span class="badge badge-warning">Unavailable</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% if donor_profile %}
+                <form method="POST" action="{% url 'donors:toggle_availability' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-primary btn-sm" id="btnToggleAvailability">
+                        Toggle
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">My Active Requests</div>
+            <div style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-top: 0.2rem;">
+                {{ my_requests.count }}
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Total Donations</div>
+            <div style="font-size: 1.8rem; font-weight: 800; color: var(--success); margin-top: 0.2rem;">
+                {{ donor_profile.total_donations|default:0 }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Matching Urgent Requests for Donors -->
+    {% if matching_requests %}
+        <div style="margin-bottom: 2.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.35rem; font-weight: 700; color: var(--primary);">
+                    &#x26A0; Matching Urgent Blood Requests for {{ donor_profile.blood_group }}
+                </h2>
+                <a href="{% url 'blood_requests:list' %}" style="font-size: 0.85rem; font-weight: 600;">View All Requests &rarr;</a>
+            </div>
+
+            <div class="grid-3">
+                {% for req in matching_requests %}
+                    <div class="donor-card" style="border-left: 4px solid var(--primary);">
+                        <div>
+                            <div class="donor-header">
+                                <div>
+                                    <h3 style="font-size: 1.1rem; font-weight: 700;">{{ req.patient_name }}</h3>
+                                    <div style="font-size: 0.85rem; color: var(--text-secondary);">{{ req.hospital_name }}, {{ req.city }}</div>
+                                </div>
+                                <div class="blood-type-badge">{{ req.blood_group }}</div>
+                            </div>
+                            <div class="donor-info">
+                                <div class="donor-info-item"><span>&#x1F489;</span> Units Needed: {{ req.units_required }}</div>
+                                <div class="donor-info-item"><span>&#x1F4C5;</span> Required Date: {{ req.required_date|date:"d M Y" }}</div>
+                            </div>
+                        </div>
+                        <a href="{% url 'blood_requests:detail' req.pk %}" class="btn btn-primary btn-sm" style="width: 100%;">View & Offer Help</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- My Requests Table -->
+    <div class="card" style="margin-bottom: 2.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary);">My Posted Blood Requests</h2>
+            <a href="{% url 'blood_requests:create' %}" class="btn btn-outline-primary btn-sm">+ Post Request</a>
+        </div>
+
+        {% if my_requests %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>Blood Group</th>
+                            <th>Units</th>
+                            <th>Hospital</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in my_requests %}
+                            <tr>
+                                <td><strong>{{ req.patient_name }}</strong></td>
+                                <td><span class="badge badge-blood">{{ req.blood_group }}</span></td>
+                                <td>{{ req.units_required }}</td>
+                                <td>{{ req.hospital_name }}</td>
+                                <td><span class="badge badge-warning">{{ req.get_urgency_display }}</span></td>
+                                <td>
+                                    <span class="badge {% if req.status == 'ACTIVE' %}badge-success{% elif req.status == 'FULFILLED' %}badge-info{% else %}badge-danger{% endif %}">
+                                        {{ req.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'blood_requests:detail' req.pk %}" class="btn btn-outline-primary btn-sm">Details</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="font-size: 0.9rem; color: var(--text-secondary); text-align: center; padding: 1.5rem;">
+                You have not posted any blood requests yet.
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- Donation Log -->
+    {% if donation_history %}
+        <div class="card">
+            <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem;">My Completed Donations</h2>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Hospital / Center</th>
+                            <th>Date</th>
+                            <th>Units Donated</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in donation_history %}
+                            <tr>
+                                <td><strong>{{ item.hospital_name }}</strong></td>
+                                <td>{{ item.donation_date|date:"d M Y" }}</td>
+                                <td>{{ item.units_donated }} Unit(s)</td>
+                                <td><span class="badge badge-success">{{ item.get_status_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

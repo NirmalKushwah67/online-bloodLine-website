@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Donor Profile - {{ donor.user.get_full_name|default:donor.user.username }}{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 860px;">
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{% url 'donors:search' %}" style="font-weight: 600; font-size: 0.9rem;">&larr; Back to Donors Search</a>
+    </div>
+
+    <div class="card" style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; gap: 1.25rem; align-items: center;">
+                <div class="blood-type-badge" style="width: 72px; height: 72px; font-size: 2rem;">
+                    {{ donor.blood_group }}
+                </div>
+                <div>
+                    <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
+                        {{ donor.user.get_full_name|default:donor.user.username }}
+                    </h1>
+                    <div style="color: var(--text-secondary); font-size: 0.95rem;">
+                        <span>&#x1F4CD;</span> {{ donor.city }} &bull; Member since {{ donor.created_at|date:"M Y" }}
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                {% if donor.is_available %}
+                    <span class="badge badge-success" style="font-size: 0.9rem; padding: 0.5rem 1rem;">&#x2714; Available for Emergency</span>
+                {% else %}
+                    <span class="badge badge-warning" style="font-size: 0.9rem; padding: 0.5rem 1rem;">Currently Unavailable</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 2rem;">
+            <div style="background: var(--surface); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-primary);">Donor Attributes</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Gender:</strong> {{ donor.get_gender_display }}</p>
+                <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Date of Birth:</strong> {{ donor.date_of_birth|date:"d M Y"|default:"Not specified" }}</p>
+                <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Last Donation:</strong> {{ donor.last_donation_date|date:"d M Y"|default:"First-time donor" }}</p>
+                <p style="font-size: 0.9rem;"><strong>Total Donations:</strong> {{ donor.total_donations }} donation(s)</p>
+            </div>
+
+            <div style="background: var(--surface); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-primary);">Contact Information</h3>
+                {% if user.is_authenticated %}
+                    <p style="font-size: 0.95rem; margin-bottom: 0.5rem;">
+                        <strong>Phone Number:</strong> 
+                        <a href="tel:{{ donor.user.phone_number }}" style="font-weight: 700;">{{ donor.user.phone_number|default:"Available upon request" }}</a>
+                    </p>
+                    <p style="font-size: 0.95rem; margin-bottom: 0.5rem;">
+                        <strong>Email Address:</strong> {{ donor.user.email|default:"Hidden" }}
+                    </p>
+                    <p style="font-size: 0.95rem;">
+                        <strong>Address:</strong> {{ donor.address|default:donor.city }}
+                    </p>
+                {% else %}
+                    <div style="text-align: center; padding: 1rem; background: white; border-radius: var(--radius-sm); border: 1px dashed var(--border);">
+                        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                            &#x1F512; Contact details are protected. Please login or register to view direct phone numbers.
+                        </p>
+                        <a href="{% url 'users:login' %}?next={{ request.path }}" class="btn btn-primary btn-sm">Login to View Contact</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if donor.medical_notes %}
+            <div style="margin-bottom: 2rem;">
+                <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem;">Medical & Health Notes</h3>
+                <p style="background: white; border: 1px solid var(--border); padding: 1rem; border-radius: var(--radius-md); font-size: 0.9rem; color: var(--text-secondary);">
+                    {{ donor.medical_notes }}
+                </p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Verified Donation History -->
+    <div class="card">
+        <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem;">Verified Donation History</h2>
+        {% if donations %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Hospital / Center</th>
+                            <th>Donation Date</th>
+                            <th>Units</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in donations %}
+                            <tr>
+                                <td><strong>{{ record.hospital_name }}</strong></td>
+                                <td>{{ record.donation_date|date:"d M Y" }}</td>
+                                <td>{{ record.units_donated }} Unit(s)</td>
+                                <td><span class="badge badge-success">{{ record.get_status_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="font-size: 0.9rem; color: var(--text-secondary); text-align: center; padding: 1.5rem;">
+                No prior donation records logged in system.
+            </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Voluntary Blood Donors{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="margin-bottom: 2rem;">
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">Find Voluntary Blood Donors</h1>
+        <p style="color: var(--text-secondary);">Search verified voluntary blood donors by blood group and city location.</p>
+    </div>
+
+    <!-- Search & Filter Card -->
+    <div class="filter-card">
+        <form method="GET" action="{% url 'donors:search' %}" class="filter-grid">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="blood_group">Blood Group</label>
+                <select name="blood_group" id="blood_group" class="form-select">
+                    <option value="">All Blood Groups</option>
+                    <option value="A+" {% if selected_blood_group == 'A+' %}selected{% endif %}>A+ Positive</option>
+                    <option value="A-" {% if selected_blood_group == 'A-' %}selected{% endif %}>A- Negative</option>
+                    <option value="B+" {% if selected_blood_group == 'B+' %}selected{% endif %}>B+ Positive</option>
+                    <option value="B-" {% if selected_blood_group == 'B-' %}selected{% endif %}>B- Negative</option>
+                    <option value="AB+" {% if selected_blood_group == 'AB+' %}selected{% endif %}>AB+ Positive</option>
+                    <option value="AB-" {% if selected_blood_group == 'AB-' %}selected{% endif %}>AB- Negative</option>
+                    <option value="O+" {% if selected_blood_group == 'O+' %}selected{% endif %}>O+ Positive</option>
+                    <option value="O-" {% if selected_blood_group == 'O-' %}selected{% endif %}>O- Negative</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="city">City / Location</label>
+                <input type="text" name="city" id="city" value="{{ selected_city }}" class="form-control" placeholder="e.g. Ahmedabad, Mumbai, Delhi">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0; display: flex; align-items: center; height: 100%; padding-top: 1.5rem;">
+                <div class="form-check">
+                    <input type="checkbox" name="available_only" id="available_only" value="1" class="form-check-input" {% if available_only == '1' %}checked{% endif %}>
+                    <label class="form-label" for="available_only" style="margin-bottom: 0; cursor: pointer;">Available Donors Only</label>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem;">
+                <button type="submit" class="btn btn-primary" id="btnFilterSubmit">&#x1F50D; Search</button>
+                <a href="{% url 'donors:search' %}" class="btn btn-outline" id="btnFilterClear">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Meta -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div style="font-size: 0.95rem; color: var(--text-secondary);">
+            Found <strong>{{ total_count }}</strong> registered donor(s) matching your criteria.
+        </div>
+        <div>
+            <a href="{% url 'core:map' %}" class="btn btn-outline-primary btn-sm">&#x1F5FA;&#xFE0F; View on Live Map</a>
+        </div>
+    </div>
+
+    <!-- Donors Grid -->
+    <div class="grid-3">
+        {% for donor in page_obj %}
+            <div class="donor-card">
+                <div>
+                    <div class="donor-header">
+                        <div>
+                            <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.2rem;">
+                                {{ donor.user.get_full_name|default:donor.user.username }}
+                            </h3>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                <span>&#x1F4CD;</span> {{ donor.city }}
+                            </div>
+                        </div>
+                        <div class="blood-type-badge">
+                            {{ donor.blood_group }}
+                        </div>
+                    </div>
+
+                    <div class="donor-info">
+                        <div class="donor-info-item">
+                            <span>&#x1F551;</span> Status: 
+                            {% if donor.is_available %}
+                                <span class="badge badge-success">Available Now</span>
+                            {% else %}
+                                <span class="badge badge-warning">Unavailable</span>
+                            {% endif %}
+                        </div>
+                        <div class="donor-info-item">
+                            <span>&#x1F4C5;</span> Last Donated: 
+                            {% if donor.last_donation_date %}
+                                {{ donor.last_donation_date|date:"d M Y" }}
+                            {% else %}
+                                Never / First Time
+                            {% endif %}
+                        </div>
+                        <div class="donor-info-item">
+                            <span>&#x2695;&#xFE0F;</span> Total Donations: <strong>{{ donor.total_donations }} time(s)</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">&#x1F512; Privacy Protected</span>
+                    <a href="{% url 'donors:donor_detail' donor.pk %}" class="btn btn-outline-primary btn-sm">View Profile & Contact</a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <div class="empty-icon">&#x1F50D;</div>
+                <div class="empty-title">No Donors Found</div>
+                <p style="color: var(--text-secondary); max-width: 480px; margin: 0 auto 1.5rem auto;">
+                    We couldn't find any available donors matching your exact blood group and city criteria. Try broadening your location or check partner blood banks.
+                </p>
+                <a href="{% url 'hospitals:list' %}" class="btn btn-primary btn-sm">Search Hospital Blood Banks</a>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+        <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 3rem;">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&blood_group={{ selected_blood_group }}&city={{ selected_city }}&available_only={{ available_only }}" class="btn btn-outline btn-sm">&laquo; Previous</a>
+            {% endif %}
+
+            <span style="padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: 600; align-self: center;">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&blood_group={{ selected_blood_group }}&city={{ selected_city }}&available_only={{ available_only }}" class="btn btn-outline btn-sm">Next &raquo;</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

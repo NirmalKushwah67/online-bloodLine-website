@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 720px; padding-top: 1rem;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <div class="brand-icon" style="width: 48px; height: 48px; font-size: 1.5rem; margin: 0 auto 0.75rem auto;">&#x2665;</div>
+        <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">Create Your Account</h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Register as a voluntary donor or patient requester in under a minute.</p>
+    </div>
+
+    <div class="card">
+        <form method="POST" action="{% url 'users:register' %}">
+            {% csrf_token %}
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="id_first_name">First Name *</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.first_name.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_last_name">Last Name *</label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.last_name.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="id_username">Username *</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.username.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_email">Email Address *</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.email.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="id_user_type">Account Role *</label>
+                    {{ form.user_type }}
+                    {% if form.user_type.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.user_type.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_blood_group">Blood Group *</label>
+                    {{ form.blood_group }}
+                    {% if form.blood_group.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.blood_group.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="id_phone_number">Phone Number *</label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.phone_number.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_city">City *</label>
+                    {{ form.city }}
+                    {% if form.city.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.city.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="id_password">Password *</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.password.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_confirm_password">Confirm Password *</label>
+                    {{ form.confirm_password }}
+                    {% if form.confirm_password.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.confirm_password.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem;" id="btnRegisterSubmit">
+                Complete Registration &rarr;
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); font-size: 0.9rem;">
+            Already have an account? <a href="{% url 'users:login' %}" style="font-weight: 700;">Login Here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Become a Voluntary Blood Donor{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 720px;">
+    <div style="text-align: center; margin-bottom: 2.5rem;">
+        <span class="badge badge-blood" style="margin-bottom: 0.75rem;">Voluntary Hero</span>
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">Donor Registration & Profile</h1>
+        <p style="color: var(--text-secondary);">Join our nationwide network of voluntary donors ready to save lives during medical emergencies.</p>
+    </div>
+
+    <div class="card">
+        <form method="POST" action="{% url 'donors:register_donor' %}">
+            {% csrf_token %}
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="id_blood_group">Blood Group *</label>
+                    {{ form.blood_group }}
+                    {% if form.blood_group.errors %}<div style="color: var(--danger); font-size: 0.85rem; margin-top: 0.25rem;">{{ form.blood_group.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_gender">Gender *</label>
+                    {{ form.gender }}
+                    {% if form.gender.errors %}<div style="color: var(--danger); font-size: 0.85rem; margin-top: 0.25rem;">{{ form.gender.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="id_date_of_birth">Date of Birth *</label>
+                    {{ form.date_of_birth }}
+                    <span style="font-size: 0.78rem; color: var(--text-muted);">Must be at least 18 years old to donate.</span>
+                    {% if form.date_of_birth.errors %}<div style="color: var(--danger); font-size: 0.85rem; margin-top: 0.25rem;">{{ form.date_of_birth.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_city">City / Location *</label>
+                    {{ form.city }}
+                    {% if form.city.errors %}<div style="color: var(--danger); font-size: 0.85rem; margin-top: 0.25rem;">{{ form.city.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_address">Full Address / Area</label>
+                {{ form.address }}
+                {% if form.address.errors %}<div style="color: var(--danger); font-size: 0.85rem; margin-top: 0.25rem;">{{ form.address.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_last_donation_date">Last Blood Donation Date (If Any)</label>
+                {{ form.last_donation_date }}
+                <span style="font-size: 0.78rem; color: var(--text-muted);">Leave blank if you are a first-time donor.</span>
+                {% if form.last_donation_date.errors %}<div style="color: var(--danger); font-size: 0.85rem; margin-top: 0.25rem;">{{ form.last_donation_date.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_medical_notes">Medical Notes / Health Conditions</label>
+                {{ form.medical_notes }}
+                {% if form.medical_notes.errors %}<div style="color: var(--danger); font-size: 0.85rem; margin-top: 0.25rem;">{{ form.medical_notes.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="form-group" style="margin-top: 1.5rem; background: var(--surface); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <div class="form-check">
+                    {{ form.is_available }}
+                    <label class="form-label" for="id_is_available" style="margin-bottom: 0; cursor: pointer; font-weight: 700;">
+                        I am currently available and willing to receive emergency donation calls
+                    </label>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="btnSubmitDonorProfile">
+                    Save & Update Donor Profile
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

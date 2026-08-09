@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}My Posted Blood Requests{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">My Blood Requests</h1>
+            <p style="color: var(--text-secondary);">Manage and update emergency requests created from your account.</p>
+        </div>
+        <a href="{% url 'blood_requests:create' %}" class="btn btn-primary btn-lg">+ Post New Request</a>
+    </div>
+
+    <div class="card">
+        {% if requests %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Blood Group</th>
+                            <th>Units</th>
+                            <th>Hospital</th>
+                            <th>City</th>
+                            <th>Required Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                            <tr>
+                                <td><strong>{{ req.patient_name }}</strong></td>
+                                <td><span class="badge badge-blood">{{ req.blood_group }}</span></td>
+                                <td>{{ req.units_required }} Unit(s)</td>
+                                <td>{{ req.hospital_name }}</td>
+                                <td>{{ req.city }}</td>
+                                <td>{{ req.required_date|date:"d M Y" }}</td>
+                                <td>
+                                    <span class="badge {% if req.status == 'ACTIVE' %}badge-success{% elif req.status == 'FULFILLED' %}badge-info{% else %}badge-danger{% endif %}">
+                                        {{ req.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'blood_requests:detail' req.pk %}" class="btn btn-outline-primary btn-sm">Manage</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">&#x26A0;</div>
+                <div class="empty-title">No Requests Created Yet</div>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">You haven't posted any blood requests from your account.</p>
+                <a href="{% url 'blood_requests:create' %}" class="btn btn-primary btn-sm">Post First Request Now</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}About BloodConnect+ Project{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 840px;">
+    <div style="text-align: center; margin-bottom: 3rem;">
+        <span class="badge badge-blood" style="margin-bottom: 0.75rem;">MCA Major Project</span>
+        <h1 style="font-size: 2.3rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">About BloodConnect+ System</h1>
+        <p style="color: var(--text-secondary); font-size: 1.05rem;">An advanced digital healthcare initiative empowering real-time blood finder services and donor matching.</p>
+    </div>
+
+    <div class="card" style="margin-bottom: 2rem;">
+        <h2 style="font-size: 1.35rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem;">Project Mission & Vision</h2>
+        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 1rem;">
+            During critical medical emergencies, surgeries, or accident trauma, finding specific blood groups in a timely manner is often the difference between life and death. <strong>BloodConnect+</strong> was engineered as a comprehensive solution to digitize, index, and organize voluntary blood donor availability alongside hospital inventory stock levels.
+        </p>
+        <p style="color: var(--text-secondary); line-height: 1.7;">
+            Built with strict privacy protection, location-based spatial search, and automated donor availability tracking, the platform ensures immediate connection without intermediary commission or delay.
+        </p>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.75rem;">Key Technology Stack</h3>
+            <ul style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.8;">
+                <li>&bull; <strong>Backend Engine:</strong> Python & Django Framework</li>
+                <li>&bull; <strong>Database:</strong> MySQL / PyMySQL Database System</li>
+                <li>&bull; <strong>UI Architecture:</strong> HTML5 & Custom Vanilla CSS3</li>
+                <li>&bull; <strong>Dynamic Scripts:</strong> Vanilla JavaScript (ES6+)</li>
+                <li>&bull; <strong>Spatial Mapping:</strong> OpenStreetMap + Leaflet.js</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.75rem;">Core Capabilities</h3>
+            <ul style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.8;">
+                <li>&bull; Live Blood Group & City Filter Search</li>
+                <li>&bull; Emergency Request Posting & Status Tracking</li>
+                <li>&bull; Privacy-Protected Donor Contact Masking</li>
+                <li>&bull; Interactive Hospital & Blood Center Directory</li>
+                <li>&bull; Mobile Responsive Hide-on-Scroll Navigation</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

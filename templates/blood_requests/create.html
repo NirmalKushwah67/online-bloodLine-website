@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Post Emergency Blood Request{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 760px;">
+    <div style="text-align: center; margin-bottom: 2.5rem;">
+        <span class="badge badge-danger" style="margin-bottom: 0.75rem; padding: 0.4rem 0.85rem;">Urgent Medical Call</span>
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">Post Emergency Blood Request</h1>
+        <p style="color: var(--text-secondary);">Fill out the patient details below to immediately alert matching voluntary donors and regional blood centers.</p>
+    </div>
+
+    <div class="card">
+        <form method="POST" action="{% url 'blood_requests:create' %}">
+            {% csrf_token %}
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="id_patient_name">Patient Name *</label>
+                    {{ form.patient_name }}
+                    {% if form.patient_name.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.patient_name.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_blood_group">Blood Group Needed *</label>
+                    {{ form.blood_group }}
+                    {% if form.blood_group.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.blood_group.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="id_units_required">Units Needed *</label>
+                    {{ form.units_required }}
+                    {% if form.units_required.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.units_required.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_urgency">Urgency Level *</label>
+                    {{ form.urgency }}
+                    {% if form.urgency.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.urgency.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="id_hospital_name">Hospital / Clinic Name *</label>
+                    {{ form.hospital_name }}
+                    {% if form.hospital_name.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.hospital_name.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_city">City / Location *</label>
+                    {{ form.city }}
+                    {% if form.city.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.city.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_address">Full Hospital Address *</label>
+                {{ form.address }}
+                {% if form.address.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.address.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="id_contact_name">Contact Person Name *</label>
+                    {{ form.contact_name }}
+                    {% if form.contact_name.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.contact_name.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_contact_phone">Contact Mobile Number *</label>
+                    {{ form.contact_phone }}
+                    {% if form.contact_phone.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.contact_phone.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_required_date">Required Date *</label>
+                {{ form.required_date }}
+                {% if form.required_date.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.required_date.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_additional_notes">Additional Medical Instructions / Notes</label>
+                {{ form.additional_notes }}
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="btnSubmitBloodRequest">
+                    Submit Emergency Blood Request &rarr;
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS & MOBILE FIXES
+   ========================================================================== */
+
+/* Large Desktop (1440px & 1920px) */
+@media (min-width: 1440px) {
+    .container {
+        max-width: 1320px;
+    }
+    .hero-title {
+        font-size: 3.2rem;
+    }
+}
+
+/* Laptops & Standard Desktop (1024px) */
+@media (max-width: 1024px) {
+    :root {
+        --nav-height: 64px;
+    }
+    
+    .mobile-toggle {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .nav-links, .nav-actions {
+        display: none !important;
+    }
+
+    .nav-menu-mobile {
+        display: flex !important;
+        flex-direction: column;
+        position: absolute;
+        top: var(--nav-height);
+        left: 0;
+        right: 0;
+        background-color: white;
+        border-bottom: 1px solid var(--border);
+        box-shadow: var(--shadow-lg);
+        padding: 1.25rem 1.5rem;
+        gap: 0.75rem;
+        z-index: 999;
+        transform: translateY(-100%);
+        opacity: 0;
+        visibility: hidden;
+        transition: transform var(--transition-normal), opacity var(--transition-normal), visibility var(--transition-normal);
+        pointer-events: none;
+    }
+
+    .nav-menu-mobile.is-active {
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .hero-title {
+        font-size: 2.3rem;
+    }
+    .grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+    .filter-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* Tablets (768px to 1023px) */
+@media (max-width: 768px) {
+    .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        text-align: center;
+    }
+
+    .hero-actions {
+        justify-content: center;
+    }
+
+    .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+    }
+
+    .emergency-banner {
+        flex-direction: column;
+        text-align: center;
+        gap: 1.5rem;
+    }
+
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .blood-matrix {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Mobile Screens (320px, 375px, 425px) */
+@media (max-width: 425px) {
+    html {
+        font-size: 15px;
+    }
+
+    .hero-title {
+        font-size: 1.85rem;
+    }
+
+    .stats-strip {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .hero-actions .btn {
+        width: 100%;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        gap: 0.75rem;
+        text-align: center;
+    }
+
+    .map-container-box {
+        height: 380px;
+    }
+
+    .blood-matrix {
+        grid-template-columns: 1fr;
+    }
+}

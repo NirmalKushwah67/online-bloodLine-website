@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Request Details - {{ blood_req.patient_name }} ({{ blood_req.blood_group }}){% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 880px;">
+    <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+        <a href="{% url 'blood_requests:list' %}" style="font-weight: 600; font-size: 0.9rem;">&larr; Back to Requests Feed</a>
+        
+        {% if user == blood_req.requester or user.is_staff %}
+            <div style="display: flex; gap: 0.5rem;">
+                {% if blood_req.status != 'FULFILLED' %}
+                    <a href="{% url 'blood_requests:update_status' blood_req.pk 'FULFILLED' %}" class="btn btn-primary btn-sm">Mark as Fulfilled &#x2714;</a>
+                {% endif %}
+                {% if blood_req.status != 'CANCELLED' %}
+                    <a href="{% url 'blood_requests:update_status' blood_req.pk 'CANCELLED' %}" class="btn btn-outline btn-sm" style="color: var(--danger);">Cancel Request</a>
+                {% endif %}
+                {% if blood_req.status != 'ACTIVE' %}
+                    <a href="{% url 'blood_requests:update_status' blood_req.pk 'ACTIVE' %}" class="btn btn-outline-primary btn-sm">Reactivate Request</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Request Overview Card -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; gap: 1.25rem; align-items: center;">
+                <div class="blood-type-badge" style="width: 72px; height: 72px; font-size: 2rem;">
+                    {{ blood_req.blood_group }}
+                </div>
+                <div>
+                    <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
+                        Patient: {{ blood_req.patient_name }}
+                    </h1>
+                    <div style="color: var(--text-secondary); font-size: 0.95rem;">
+                        <span>&#x1F4CD;</span> {{ blood_req.hospital_name }} &bull; {{ blood_req.city }}
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: right;">
+                <span class="badge {% if blood_req.status == 'ACTIVE' %}badge-success{% elif blood_req.status == 'FULFILLED' %}badge-info{% else %}badge-danger{% endif %}" style="font-size: 0.9rem; padding: 0.5rem 1rem; margin-bottom: 0.5rem; display: inline-block;">
+                    Status: {{ blood_req.get_status_display }}
+                </span>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Posted {{ blood_req.created_at|timesince }} ago</div>
+            </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 1.5rem;">
+            <div style="background: var(--surface); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem;">Requirement Details</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Units Needed:</strong> {{ blood_req.units_required }} Unit(s)</p>
+                <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Required Date:</strong> {{ blood_req.required_date|date:"d M Y" }}</p>
+                <p style="font-size: 0.9rem;">
+                    <strong>Urgency Level:</strong> 
+                    <span class="badge {% if blood_req.urgency == 'EMERGENCY' %}badge-danger{% else %}badge-warning{% endif %}">
+                        {{ blood_req.get_urgency_display }}
+                    </span>
+                </p>
+            </div>
+
+            <div style="background: var(--surface); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem;">Hospital & Contact</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Contact Person:</strong> {{ blood_req.contact_name }}</p>
+                <p style="font-size: 0.9rem; margin-bottom: 0.4rem;">
+                    <strong>Phone Number:</strong> 
+                    <a href="tel:{{ blood_req.contact_phone }}" style="font-weight: 700;">{{ blood_req.contact_phone }}</a>
+                </p>
+                <p style="font-size: 0.9rem;"><strong>Address:</strong> {{ blood_req.address }}</p>
+            </div>
+        </div>
+
+        {% if blood_req.additional_notes %}
+            <div style="margin-bottom: 1rem;">
+                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem;">Additional Instructions:</h4>
+                <div style="background: white; border: 1px solid var(--border); padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; color: var(--text-secondary);">
+                    {{ blood_req.additional_notes }}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Offer Help / Respond Section for Donors -->
+    {% if blood_req.status == 'ACTIVE' and user != blood_req.requester %}
+        <div class="card" style="margin-bottom: 2rem; background: #fff5f5; border-color: #fecaca;">
+            <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">Can You Donate for This Patient?</h2>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+                If you are available to donate blood or help coordinate, send a direct response message below.
+            </p>
+
+            {% if user.is_authenticated %}
+                <form method="POST" action="{% url 'blood_requests:respond' blood_req.pk %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label" for="id_message">Offer Response / Message to Requester</label>
+                        {{ response_form.message }}
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="btnSubmitOffer">
+                        {% if user_has_responded %}Update My Offer Message{% else %}Send Offer to Donate Blood &rarr;{% endif %}
+                    </button>
+                </form>
+            {% else %}
+                <div style="background: white; padding: 1.25rem; border-radius: var(--radius-md); text-align: center; border: 1px solid var(--border);">
+                    <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                        Please login to your account to offer help for this emergency blood request.
+                    </p>
+                    <a href="{% url 'users:login' %}?next={{ request.path }}" class="btn btn-primary btn-sm">Login to Offer Help</a>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <!-- Donor Response Offers Log -->
+    <div class="card">
+        <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem;">Donor Response Offers ({{ responses.count }})</h2>
+        {% if responses %}
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for resp in responses %}
+                    <div style="background: var(--surface); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <div>
+                                <strong>{{ resp.donor.get_full_name|default:resp.donor.username }}</strong>
+                                <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: 0.5rem;">({{ resp.created_at|timesince }} ago)</span>
+                            </div>
+                            <span class="badge badge-success">{{ resp.get_status_display }}</span>
+                        </div>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary); margin: 0;">
+                            {{ resp.message|default:"Offered to donate blood." }}
+                        </p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="font-size: 0.9rem; color: var(--text-secondary); text-align: center; padding: 1.5rem;">
+                No responses received yet for this request.
+            </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
