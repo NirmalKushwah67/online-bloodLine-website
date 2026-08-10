@@ -77,17 +77,39 @@ ASGI_APPLICATION = 'config.asgi.application'
 IS_VERCEL = 'VERCEL' in os.environ
 USE_MYSQL_ENV = os.environ.get('USE_MYSQL', 'True').lower() in ('true', '1', 't')
 DB_HOST = os.environ.get('DB_HOST', '127.0.0.1')
+DB_USER = os.environ.get('DB_USER', 'root')
+DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
+DB_NAME = os.environ.get('DB_NAME', 'blood_finder_db')
+DB_PORT = os.environ.get('DB_PORT', '3306')
 
-# On Vercel, 127.0.0.1 / localhost cannot be reached unless a remote cloud MySQL host is provided
+# Smart Connection Probe: Check if MySQL is reachable and credentials are valid
+can_connect_mysql = False
 if USE_MYSQL_ENV and not (IS_VERCEL and DB_HOST in ('127.0.0.1', 'localhost', '')):
+    try:
+        import pymysql
+        conn = pymysql.connect(
+            host=DB_HOST,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            port=int(DB_PORT),
+            connect_timeout=2
+        )
+        cursor = conn.cursor()
+        cursor.execute(f"CREATE DATABASE IF NOT EXISTS `{DB_NAME}` CHARACTER SET utf8mb4;")
+        conn.close()
+        can_connect_mysql = True
+    except Exception:
+        can_connect_mysql = False
+
+if can_connect_mysql:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.mysql',
-            'NAME': os.environ.get('DB_NAME', 'blood_finder_db'),
-            'USER': os.environ.get('DB_USER', 'root'),
-            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+            'NAME': DB_NAME,
+            'USER': DB_USER,
+            'PASSWORD': DB_PASSWORD,
             'HOST': DB_HOST,
-            'PORT': os.environ.get('DB_PORT', '3306'),
+            'PORT': DB_PORT,
             'OPTIONS': {
                 'charset': 'utf8mb4',
                 'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
