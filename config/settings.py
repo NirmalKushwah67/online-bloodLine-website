@@ -74,7 +74,7 @@ ASGI_APPLICATION = 'config.asgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
-USE_MYSQL = os.environ.get('USE_MYSQL', 'False').lower() in ('true', '1', 't')
+USE_MYSQL = os.environ.get('USE_MYSQL', 'True').lower() in ('true', '1', 't')
 
 if USE_MYSQL:
     DATABASES = {
