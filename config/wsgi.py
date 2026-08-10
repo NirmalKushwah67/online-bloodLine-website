@@ -8,8 +8,10 @@ application = get_wsgi_application()
 # Alias for Vercel serverless functions
 app = application
 
+from django.conf import settings
+
 # Auto-migrate and seed for Vercel serverless environment if using SQLite
-if 'VERCEL' in os.environ and os.environ.get('USE_MYSQL', 'False').lower() not in ('true', '1', 't'):
+if 'VERCEL' in os.environ and 'sqlite3' in settings.DATABASES['default']['ENGINE']:
     try:
         from django.core.management import call_command
         call_command('migrate', interactive=False)

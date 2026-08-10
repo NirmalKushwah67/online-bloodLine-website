@@ -74,16 +74,19 @@ ASGI_APPLICATION = 'config.asgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
-USE_MYSQL = os.environ.get('USE_MYSQL', 'True').lower() in ('true', '1', 't')
+IS_VERCEL = 'VERCEL' in os.environ
+USE_MYSQL_ENV = os.environ.get('USE_MYSQL', 'True').lower() in ('true', '1', 't')
+DB_HOST = os.environ.get('DB_HOST', '127.0.0.1')
 
-if USE_MYSQL:
+# On Vercel, 127.0.0.1 / localhost cannot be reached unless a remote cloud MySQL host is provided
+if USE_MYSQL_ENV and not (IS_VERCEL and DB_HOST in ('127.0.0.1', 'localhost', '')):
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.mysql',
             'NAME': os.environ.get('DB_NAME', 'blood_finder_db'),
             'USER': os.environ.get('DB_USER', 'root'),
             'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-            'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
+            'HOST': DB_HOST,
             'PORT': os.environ.get('DB_PORT', '3306'),
             'OPTIONS': {
                 'charset': 'utf8mb4',
@@ -92,7 +95,6 @@ if USE_MYSQL:
         }
     }
 else:
-    IS_VERCEL = 'VERCEL' in os.environ
     if IS_VERCEL:
         tmp_db = Path('/tmp/db.sqlite3')
         DATABASES = {
