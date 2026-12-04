@@ -37,14 +37,16 @@
             <div style="background: var(--surface); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
                 <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-primary);">Donor Attributes</h3>
                 <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Gender:</strong> {{ donor.get_gender_display }}</p>
-                <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Date of Birth:</strong> {{ donor.date_of_birth|date:"d M Y"|default:"Not specified" }}</p>
+                {% if can_view_private %}
+                    <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Date of Birth:</strong> {{ donor.date_of_birth|date:"d M Y"|default:"Not specified" }}</p>
+                {% endif %}
                 <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Last Donation:</strong> {{ donor.last_donation_date|date:"d M Y"|default:"First-time donor" }}</p>
                 <p style="font-size: 0.9rem;"><strong>Total Donations:</strong> {{ donor.total_donations }} donation(s)</p>
             </div>
 
             <div style="background: var(--surface); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
                 <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-primary);">Contact Information</h3>
-                {% if user.is_authenticated %}
+                {% if can_view_contact %}
                     <p style="font-size: 0.95rem; margin-bottom: 0.5rem;">
                         <strong>Phone Number:</strong> 
                         <a href="tel:{{ donor.user.phone_number }}" style="font-weight: 700;">{{ donor.user.phone_number|default:"Available upon request" }}</a>
@@ -66,7 +68,7 @@
             </div>
         </div>
 
-        {% if donor.medical_notes %}
+        {% if can_view_private and donor.medical_notes %}
             <div style="margin-bottom: 2rem;">
                 <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem;">Medical & Health Notes</h3>
                 <p style="background: white; border: 1px solid var(--border); padding: 1rem; border-radius: var(--radius-md); font-size: 0.9rem; color: var(--text-secondary);">

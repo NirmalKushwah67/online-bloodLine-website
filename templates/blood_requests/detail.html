@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Request Details - {{ blood_req.patient_name }} ({{ blood_req.blood_group }}){% endblock %}
+{% block title %}Request Details - {% if user.is_authenticated %}{{ blood_req.patient_name }}{% else %}Patient #{{ blood_req.pk }}{% endif %} ({{ blood_req.blood_group }}){% endblock %}
 
 {% block content %}
 <div class="container" style="max-width: 880px;">
@@ -8,15 +8,24 @@
         <a href="{% url 'blood_requests:list' %}" style="font-weight: 600; font-size: 0.9rem;">&larr; Back to Requests Feed</a>
         
         {% if user == blood_req.requester or user.is_staff %}
-            <div style="display: flex; gap: 0.5rem;">
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                 {% if blood_req.status != 'FULFILLED' %}
-                    <a href="{% url 'blood_requests:update_status' blood_req.pk 'FULFILLED' %}" class="btn btn-primary btn-sm">Mark as Fulfilled &#x2714;</a>
+                    <form method="POST" action="{% url 'blood_requests:update_status' blood_req.pk 'FULFILLED' %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary btn-sm">Mark as Fulfilled &#x2714;</button>
+                    </form>
                 {% endif %}
                 {% if blood_req.status != 'CANCELLED' %}
-                    <a href="{% url 'blood_requests:update_status' blood_req.pk 'CANCELLED' %}" class="btn btn-outline btn-sm" style="color: var(--danger);">Cancel Request</a>
+                    <form method="POST" action="{% url 'blood_requests:update_status' blood_req.pk 'CANCELLED' %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline btn-sm" style="color: var(--danger);">Cancel Request</button>
+                    </form>
                 {% endif %}
                 {% if blood_req.status != 'ACTIVE' %}
-                    <a href="{% url 'blood_requests:update_status' blood_req.pk 'ACTIVE' %}" class="btn btn-outline-primary btn-sm">Reactivate Request</a>
+                    <form method="POST" action="{% url 'blood_requests:update_status' blood_req.pk 'ACTIVE' %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-primary btn-sm">Reactivate Request</button>
+                    </form>
                 {% endif %}
             </div>
         {% endif %}
@@ -31,7 +40,11 @@
                 </div>
                 <div>
                     <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
-                        Patient: {{ blood_req.patient_name }}
+                        {% if user.is_authenticated %}
+                            Patient: {{ blood_req.patient_name }}
+                        {% else %}
+                            Blood Request #{{ blood_req.pk }} ({{ blood_req.blood_group }})
+                        {% endif %}
                     </h1>
                     <div style="color: var(--text-secondary); font-size: 0.95rem;">
                         <span>&#x1F4CD;</span> {{ blood_req.hospital_name }} &bull; {{ blood_req.city }}
@@ -62,16 +75,23 @@
 
             <div style="background: var(--surface); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
                 <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem;">Hospital & Contact</h3>
-                <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Contact Person:</strong> {{ blood_req.contact_name }}</p>
-                <p style="font-size: 0.9rem; margin-bottom: 0.4rem;">
-                    <strong>Phone Number:</strong> 
-                    <a href="tel:{{ blood_req.contact_phone }}" style="font-weight: 700;">{{ blood_req.contact_phone }}</a>
-                </p>
-                <p style="font-size: 0.9rem;"><strong>Address:</strong> {{ blood_req.address }}</p>
+                {% if user.is_authenticated %}
+                    <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Contact Person:</strong> {{ blood_req.contact_name }}</p>
+                    <p style="font-size: 0.9rem; margin-bottom: 0.4rem;">
+                        <strong>Phone Number:</strong> 
+                        <a href="tel:{{ blood_req.contact_phone }}" style="font-weight: 700;">{{ blood_req.contact_phone }}</a>
+                    </p>
+                    <p style="font-size: 0.9rem;"><strong>Address:</strong> {{ blood_req.address }}</p>
+                {% else %}
+                    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                        &#x1F512; Patient &amp; contact details are hidden for privacy. Please login to view contact information.
+                    </p>
+                    <a href="{% url 'users:login' %}?next={{ request.path }}" class="btn btn-primary btn-sm">Login to View Details</a>
+                {% endif %}
             </div>
         </div>
 
-        {% if blood_req.additional_notes %}
+        {% if user.is_authenticated and blood_req.additional_notes %}
             <div style="margin-bottom: 1rem;">
                 <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem;">Additional Instructions:</h4>
                 <div style="background: white; border: 1px solid var(--border); padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; color: var(--text-secondary);">
@@ -113,7 +133,7 @@
 
     <!-- Donor Response Offers Log -->
     <div class="card">
-        <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem;">Donor Response Offers ({{ responses.count }})</h2>
+        <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem;">Donor Response Offers ({{ total_responses_count }})</h2>
         {% if responses %}
             <div style="display: flex; flex-direction: column; gap: 1rem;">
                 {% for resp in responses %}
@@ -131,6 +151,10 @@
                     </div>
                 {% endfor %}
             </div>
+        {% elif total_responses_count > 0 %}
+            <p style="font-size: 0.9rem; color: var(--text-secondary); text-align: center; padding: 1.5rem;">
+                &#x1F512; {{ total_responses_count }} donor(s) have offered help. Response details are visible only to the request owner, the responder, and administrators.
+            </p>
         {% else %}
             <p style="font-size: 0.9rem; color: var(--text-secondary); text-align: center; padding: 1.5rem;">
                 No responses received yet for this request.

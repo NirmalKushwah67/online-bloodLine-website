@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.db.models import Count, Q
+from core.rate_limit import is_rate_limited
 from donors.models import DonorProfile
 from blood_requests.models import BloodRequest
 from hospitals.models import Hospital
@@ -26,6 +27,10 @@ def about_view(request):
 
 def contact_view(request):
     if request.method == 'POST':
+        if is_rate_limited(request, 'contact', limit=5, window_seconds=900):
+            messages.error(request, "Too many messages sent. Please wait before trying again.")
+            return render(request, 'core/contact.html', status=429)
+
         name = request.POST.get('name')
         email = request.POST.get('email')
         subject = request.POST.get('subject')

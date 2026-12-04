@@ -72,10 +72,16 @@ def register_donor_view(request):
 def donor_detail_view(request, pk):
     donor = get_object_or_404(DonorProfile.objects.select_related('user'), pk=pk)
     donations = donor.donations.filter(status='COMPLETED').order_by('-donation_date')
+    can_view_private = request.user.is_authenticated and (
+        request.user == donor.user or request.user.is_staff
+    )
+    can_view_contact = request.user.is_authenticated
 
     return render(request, 'donors/donor_detail.html', {
         'donor': donor,
         'donations': donations,
+        'can_view_private': can_view_private,
+        'can_view_contact': can_view_contact,
     })
 
 @login_required

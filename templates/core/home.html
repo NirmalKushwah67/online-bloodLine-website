@@ -89,7 +89,9 @@
                     <div>
                         <div class="donor-header">
                             <div>
-                                <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.2rem;">{{ req.patient_name }}</h3>
+                                <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.2rem;">
+                                    {% if user.is_authenticated %}{{ req.patient_name }}{% else %}Urgent {{ req.blood_group }} Request #{{ req.pk }}{% endif %}
+                                </h3>
                                 <span style="font-size: 0.85rem; color: var(--text-secondary);">{{ req.hospital_name }}</span>
                             </div>
                             <div class="blood-type-badge">{{ req.blood_group }}</div>

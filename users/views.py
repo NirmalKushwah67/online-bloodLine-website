@@ -1,19 +1,29 @@
+import logging
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
+from django.utils.http import url_has_allowed_host_and_scheme
 
+from core.rate_limit import is_rate_limited
 from .models import User
 from .forms import UserRegistrationForm, UserLoginForm, UserProfileForm
 from donors.models import DonorProfile, DonationRecord
 from blood_requests.models import BloodRequest
+
+logger = logging.getLogger(__name__)
+
 
 def register_view(request):
     if request.user.is_authenticated:
         return redirect('users:dashboard')
 
     if request.method == 'POST':
+        if is_rate_limited(request, 'register', limit=5, window_seconds=900):
+            messages.error(request, "Too many registration attempts. Please try again later.")
+            return render(request, 'users/register.html', {'form': UserRegistrationForm()}, status=429)
+
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
             try:
@@ -40,8 +50,9 @@ def register_view(request):
                     )
                     login(request, user)
                     return redirect('users:dashboard')
-            except Exception as e:
-                messages.error(request, f"Registration error: {str(e)}")
+            except Exception:
+                logger.exception("User registration failed")
+                messages.error(request, "Registration failed. Please try again.")
         else:
             messages.error(request, "Please correct the highlighted errors below.")
     else:
@@ -49,11 +60,16 @@ def register_view(request):
 
     return render(request, 'users/register.html', {'form': form})
 
+
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('users:dashboard')
 
     if request.method == 'POST':
+        if is_rate_limited(request, 'login', limit=5, window_seconds=300):
+            messages.error(request, "Too many login attempts. Please wait 5 minutes and try again.")
+            return render(request, 'users/login.html', {'form': UserLoginForm(request)}, status=429)
+
         form = UserLoginForm(request, data=request.POST)
         if form.is_valid():
             username = form.cleaned_data.get('username')
@@ -62,8 +78,14 @@ def login_view(request):
             if user is not None:
                 login(request, user)
                 messages.success(request, f"Welcome back, {user.get_full_name() or user.username}!")
-                next_url = request.GET.get('next')
-                return redirect(next_url if next_url else 'users:dashboard')
+                next_url = request.POST.get('next') or request.GET.get('next')
+                if next_url and url_has_allowed_host_and_scheme(
+                    next_url,
+                    allowed_hosts={request.get_host()},
+                    require_https=request.is_secure(),
+                ):
+                    return redirect(next_url)
+                return redirect('users:dashboard')
             else:
                 messages.error(request, "Invalid username or password.")
         else:

@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
@@ -67,22 +68,31 @@ def create_request_view(request):
 
 def request_detail_view(request, pk):
     blood_req = get_object_or_404(BloodRequest.objects.select_related('requester'), pk=pk)
-    responses = blood_req.responses.select_related('donor').order_by('-created_at')
+    all_responses = blood_req.responses.select_related('donor').order_by('-created_at')
+    total_responses_count = all_responses.count()
 
     user_has_responded = False
     if request.user.is_authenticated:
-        user_has_responded = responses.filter(donor=request.user).exists()
+        user_has_responded = all_responses.filter(donor=request.user).exists()
+        if request.user == blood_req.requester or request.user.is_staff:
+            visible_responses = all_responses
+        else:
+            visible_responses = all_responses.filter(donor=request.user)
+    else:
+        visible_responses = all_responses.none()
 
     response_form = RequestResponseForm()
 
     return render(request, 'blood_requests/detail.html', {
         'blood_req': blood_req,
-        'responses': responses,
+        'responses': visible_responses,
+        'total_responses_count': total_responses_count,
         'user_has_responded': user_has_responded,
         'response_form': response_form,
     })
 
 @login_required
+@require_POST
 def respond_request_view(request, pk):
     blood_req = get_object_or_404(BloodRequest, pk=pk)
 
@@ -90,25 +100,25 @@ def respond_request_view(request, pk):
         messages.warning(request, "You cannot respond to your own blood request.")
         return redirect('blood_requests:detail', pk=pk)
 
-    if request.method == 'POST':
-        form = RequestResponseForm(request.POST)
-        if form.is_valid():
-            response_obj, created = RequestResponse.objects.get_or_create(
-                blood_request=blood_req,
-                donor=request.user,
-                defaults={'message': form.cleaned_data.get('message')}
-            )
-            if not created:
-                response_obj.message = form.cleaned_data.get('message')
-                response_obj.save()
-                messages.info(request, "Your response message has been updated.")
-            else:
-                messages.success(request, "Thank you! The requester has been notified of your offer to donate.")
-            return redirect('blood_requests:detail', pk=pk)
+    form = RequestResponseForm(request.POST)
+    if form.is_valid():
+        response_obj, created = RequestResponse.objects.get_or_create(
+            blood_request=blood_req,
+            donor=request.user,
+            defaults={'message': form.cleaned_data.get('message')}
+        )
+        if not created:
+            response_obj.message = form.cleaned_data.get('message')
+            response_obj.save()
+            messages.info(request, "Your response message has been updated.")
+        else:
+            messages.success(request, "Thank you! The requester has been notified of your offer to donate.")
+        return redirect('blood_requests:detail', pk=pk)
 
     return redirect('blood_requests:detail', pk=pk)
 
 @login_required
+@require_POST
 def update_request_status_view(request, pk, new_status):
     blood_req = get_object_or_404(BloodRequest, pk=pk)
 

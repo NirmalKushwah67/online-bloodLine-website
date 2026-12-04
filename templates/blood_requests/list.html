@@ -74,7 +74,7 @@
                     <div class="donor-header">
                         <div>
                             <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.2rem;">
-                                {{ req.patient_name }}
+                                {% if user.is_authenticated %}{{ req.patient_name }}{% else %}Urgent {{ req.blood_group }} Request #{{ req.pk }}{% endif %}
                             </h3>
                             <div style="font-size: 0.85rem; color: var(--text-secondary);">
                                 <span>&#x1F4CD;</span> {{ req.hospital_name }}, {{ req.city }}
@@ -93,7 +93,7 @@
                             <span>&#x1F4C5;</span> <strong>Required Date:</strong> {{ req.required_date|date:"d M Y" }}
                         </div>
                         <div class="donor-info-item">
-                            <span>&#x1F4DE;</span> <strong>Contact Person:</strong> {{ req.contact_name }}
+                            <span>&#x1F4DE;</span> <strong>Contact Person:</strong> {% if user.is_authenticated %}{{ req.contact_name }}{% else %}Login to view{% endif %}
                         </div>
                     </div>
                 </div>

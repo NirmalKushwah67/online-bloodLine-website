@@ -28,6 +28,20 @@ function initBloodFinderMap(containerId, options = {}) {
         });
     };
 
+    const escapeHtml = (value) => {
+        if (value === null || value === undefined) return '';
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    };
+
+    const sanitizePhone = (value) => {
+        return String(value || '').replace(/[^+\d\s\-()]/g, '');
+    };
+
     // Fetch hospital/center markers from backend JSON API
     const apiUrl = options.apiUrl || '/hospitals/api/json/';
     fetch(apiUrl)
@@ -37,18 +51,25 @@ function initBloodFinderMap(containerId, options = {}) {
                 const markersGroup = L.featureGroup();
                 data.hospitals.forEach(h => {
                     if (h.lat && h.lng) {
-                        const markerColor = h.type.includes('Blood') ? '#2563eb' : '#c62828';
+                        const markerColor = String(h.type || '').includes('Blood') ? '#2563eb' : '#c62828';
                         const marker = L.marker([h.lat, h.lng], {
                             icon: createCustomIcon(markerColor)
                         });
 
+                        const safeName = escapeHtml(h.name);
+                        const safeType = escapeHtml(h.type);
+                        const safeCity = escapeHtml(h.city);
+                        const safeAddress = escapeHtml(h.address);
+                        const safePhone = escapeHtml(sanitizePhone(h.phone));
+                        const safeId = Number.parseInt(h.id, 10) || 0;
+
                         const popupHtml = `
                             <div style="font-family: inherit; min-width: 200px;">
-                                <h4 style="margin: 0 0 4px 0; color: #0f172a; font-size: 15px;">${h.name}</h4>
-                                <p style="margin: 0 0 6px 0; font-size: 12px; color: #64748b;">${h.type} &bull; ${h.city}</p>
-                                <p style="margin: 0 0 6px 0; font-size: 13px;"><strong>Address:</strong> ${h.address}</p>
-                                <p style="margin: 0 0 8px 0; font-size: 13px;"><strong>Phone:</strong> <a href="tel:${h.phone}">${h.phone}</a></p>
-                                <a href="/hospitals/${h.id}/" style="display: inline-block; padding: 4px 10px; background-color: #c62828; color: white; border-radius: 4px; font-size: 12px; text-decoration: none; font-weight: bold;">View Inventory</a>
+                                <h4 style="margin: 0 0 4px 0; color: #0f172a; font-size: 15px;">${safeName}</h4>
+                                <p style="margin: 0 0 6px 0; font-size: 12px; color: #64748b;">${safeType} &bull; ${safeCity}</p>
+                                <p style="margin: 0 0 6px 0; font-size: 13px;"><strong>Address:</strong> ${safeAddress}</p>
+                                <p style="margin: 0 0 8px 0; font-size: 13px;"><strong>Phone:</strong> <a href="tel:${safePhone}">${safePhone}</a></p>
+                                <a href="/hospitals/${safeId}/" style="display: inline-block; padding: 4px 10px; background-color: #c62828; color: white; border-radius: 4px; font-size: 12px; text-decoration: none; font-weight: bold;">View Inventory</a>
                             </div>
                         `;
                         marker.bindPopup(popupHtml);

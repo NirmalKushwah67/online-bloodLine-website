@@ -1,9 +1,24 @@
+import os
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
-from .models import User, BLOOD_GROUP_CHOICES, USER_TYPE_CHOICES
-from donors.models import DonorProfile, GENDER_CHOICES
+from django.contrib.auth.forms import AuthenticationForm
+from PIL import Image, UnidentifiedImageError
+from .models import User
+
+PUBLIC_USER_TYPE_CHOICES = [
+    ('DONOR', 'Blood Donor'),
+    ('REQUESTER', 'Blood Requester'),
+]
+
+ALLOWED_IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp'}
+ALLOWED_IMAGE_FORMATS = {'JPEG', 'PNG', 'WEBP'}
+MAX_PROFILE_IMAGE_BYTES = 2 * 1024 * 1024  # 2 MB
+
 
 class UserRegistrationForm(forms.ModelForm):
+    user_type = forms.ChoiceField(
+        choices=PUBLIC_USER_TYPE_CHOICES,
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
     password = forms.CharField(
         widget=forms.PasswordInput(attrs={
             'class': 'form-control',
@@ -44,6 +59,13 @@ class UserRegistrationForm(forms.ModelForm):
                 raise forms.ValidationError("Please enter a valid 10-digit phone number.")
         return phone
 
+    def clean_user_type(self):
+        user_type = self.cleaned_data.get('user_type')
+        allowed = {choice[0] for choice in PUBLIC_USER_TYPE_CHOICES}
+        if user_type not in allowed:
+            raise forms.ValidationError("Invalid account type selected.")
+        return user_type
+
     def clean(self):
         cleaned_data = super().clean()
         password = cleaned_data.get('password')
@@ -73,5 +95,35 @@ class UserProfileForm(forms.ModelForm):
             'phone_number': forms.TextInput(attrs={'class': 'form-control'}),
             'city': forms.TextInput(attrs={'class': 'form-control'}),
             'address': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'profile_picture': forms.FileInput(attrs={'class': 'form-control'}),
+            'profile_picture': forms.FileInput(attrs={'class': 'form-control', 'accept': '.jpg,.jpeg,.png,.webp'}),
         }
+
+    def clean_profile_picture(self):
+        image = self.cleaned_data.get('profile_picture')
+        if not image or not hasattr(image, 'size'):
+            return image
+
+        if image.size > MAX_PROFILE_IMAGE_BYTES:
+            raise forms.ValidationError("Profile picture must be 2 MB or smaller.")
+
+        ext = os.path.splitext(image.name)[1].lower()
+        if ext not in ALLOWED_IMAGE_EXTENSIONS:
+            raise forms.ValidationError("Only JPG, PNG, and WebP images are allowed.")
+
+        try:
+            pos = image.tell()
+        except Exception:
+            pos = None
+
+        try:
+            img = Image.open(image)
+            img.verify()
+            if img.format not in ALLOWED_IMAGE_FORMATS:
+                raise forms.ValidationError("Unsupported image format. Use JPG, PNG, or WebP.")
+        except (UnidentifiedImageError, OSError):
+            raise forms.ValidationError("Invalid or corrupted image file.")
+        finally:
+            if pos is not None:
+                image.seek(pos)
+
+        return image

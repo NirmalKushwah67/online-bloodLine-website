@@ -7,6 +7,7 @@ from datetime import date, timedelta
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
+from django.utils.crypto import get_random_string
 from users.models import User
 from donors.models import DonorProfile, DonationRecord
 from blood_requests.models import BloodRequest, RequestResponse
@@ -15,24 +16,26 @@ from hospitals.models import Hospital, BloodStock
 def run_seed():
     print("=== SEEDING BLOODCONNECT+ DEMO DATA ===")
 
-    # 1. Create Superuser / Admin User
-    admin_user, created = User.objects.get_or_create(
-        username='admin',
-        defaults={
-            'first_name': 'System',
-            'last_name': 'Admin',
-            'email': 'admin@bloodconnect.org',
-            'user_type': 'ADMIN',
-            'is_staff': True,
-            'is_superuser': True,
-            'city': 'Ahmedabad',
-            'phone_number': '+91 98765 00000',
-        }
-    )
-    if created:
-        admin_user.set_password('admin123')
-        admin_user.save()
-        print("Created Superuser: admin / admin123")
+    # 1. Create Superuser / Admin User (only if SEED_ADMIN_PASSWORD is set in env)
+    admin_password = os.environ.get('SEED_ADMIN_PASSWORD')
+    if admin_password:
+        admin_user, created = User.objects.get_or_create(
+            username='admin',
+            defaults={
+                'first_name': 'System',
+                'last_name': 'Admin',
+                'email': 'admin@bloodconnect.org',
+                'user_type': 'ADMIN',
+                'is_staff': True,
+                'is_superuser': True,
+                'city': 'Ahmedabad',
+                'phone_number': '+91 98765 00000',
+            }
+        )
+        if created:
+            admin_user.set_password(admin_password)
+            admin_user.save()
+            print("Created Superuser: admin (password from SEED_ADMIN_PASSWORD)")
 
     # 2. Create Sample Hospitals & Regional Blood Banks
     hospitals_data = [
@@ -200,7 +203,7 @@ def run_seed():
             }
         )
         if u_created:
-            u.set_password('donor123')
+            u.set_password(get_random_string(20))
             u.save()
 
         dp, _ = DonorProfile.objects.update_or_create(
