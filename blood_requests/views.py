@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
 
-from .models import BloodRequest, RequestResponse
+from .models import BloodRequest, RequestResponse, order_requests_by_urgency
 from .forms import BloodRequestForm, RequestResponseForm
 
 def request_list_view(request):
@@ -27,6 +27,8 @@ def request_list_view(request):
 
     if urgency:
         requests_qs = requests_qs.filter(urgency=urgency)
+
+    requests_qs = order_requests_by_urgency(requests_qs)
 
     paginator = Paginator(requests_qs, 10)
     page_number = request.GET.get('page')

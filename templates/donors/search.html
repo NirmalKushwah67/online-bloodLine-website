@@ -12,6 +12,7 @@
     <!-- Search & Filter Card -->
     <div class="filter-card">
         <form method="GET" action="{% url 'donors:search' %}" class="filter-grid">
+            <input type="hidden" name="submitted" value="1">
             <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" for="blood_group">Blood Group</label>
                 <select name="blood_group" id="blood_group" class="form-select">
@@ -119,7 +120,7 @@
     {% if page_obj.has_other_pages %}
         <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 3rem;">
             {% if page_obj.has_previous %}
-                <a href="?page={{ page_obj.previous_page_number }}&blood_group={{ selected_blood_group }}&city={{ selected_city }}&available_only={{ available_only }}" class="btn btn-outline btn-sm">&laquo; Previous</a>
+                <a href="?page={{ page_obj.previous_page_number }}&submitted=1&blood_group={{ selected_blood_group }}&city={{ selected_city }}&available_only={{ available_only }}" class="btn btn-outline btn-sm">&laquo; Previous</a>
             {% endif %}
 
             <span style="padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: 600; align-self: center;">
@@ -127,7 +128,7 @@
             </span>
 
             {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}&blood_group={{ selected_blood_group }}&city={{ selected_city }}&available_only={{ available_only }}" class="btn btn-outline btn-sm">Next &raquo;</a>
+                <a href="?page={{ page_obj.next_page_number }}&submitted=1&blood_group={{ selected_blood_group }}&city={{ selected_city }}&available_only={{ available_only }}" class="btn btn-outline btn-sm">Next &raquo;</a>
             {% endif %}
         </div>
     {% endif %}

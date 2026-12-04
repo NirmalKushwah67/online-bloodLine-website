@@ -10,7 +10,10 @@ from .forms import DonorRegistrationForm, DonationRecordForm
 def donor_search_view(request):
     blood_group = request.GET.get('blood_group', '').strip()
     city = request.GET.get('city', '').strip()
-    available_only = request.GET.get('available_only', '1')
+    if request.GET.get('submitted') == '1' or 'available_only' in request.GET:
+        available_only = '1' if request.GET.get('available_only') == '1' else '0'
+    else:
+        available_only = '1'
 
     donors = DonorProfile.objects.select_related('user').all()
 

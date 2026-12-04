@@ -1,6 +1,21 @@
 from django.db import models
+from django.db.models import Case, IntegerField, Value, When
 from django.conf import settings
 from users.models import BLOOD_GROUP_CHOICES
+
+URGENCY_ORDER_EXPRESSION = Case(
+    When(urgency='EMERGENCY', then=Value(1)),
+    When(urgency='HIGH', then=Value(2)),
+    When(urgency='MEDIUM', then=Value(3)),
+    When(urgency='LOW', then=Value(4)),
+    default=Value(5),
+    output_field=IntegerField(),
+)
+
+
+def order_requests_by_urgency(queryset):
+    """Order BloodRequest queryset by clinical urgency (Emergency -> Low), then newest."""
+    return queryset.annotate(urgency_rank=URGENCY_ORDER_EXPRESSION).order_by('urgency_rank', '-created_at')
 
 URGENCY_CHOICES = [
     ('LOW', 'Low (Routine)'),

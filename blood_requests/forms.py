@@ -1,4 +1,5 @@
 from django import forms
+from django.utils import timezone
 from .models import BloodRequest, RequestResponse
 from users.models import BLOOD_GROUP_CHOICES
 
@@ -23,6 +24,18 @@ class BloodRequestForm(forms.ModelForm):
             'contact_phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Contact Mobile Number'}),
             'additional_notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Any specific blood component or emergency instructions'}),
         }
+
+    def clean_required_date(self):
+        required_date = self.cleaned_data.get('required_date')
+        if required_date and required_date < timezone.localdate():
+            raise forms.ValidationError("Required date cannot be in the past.")
+        return required_date
+
+    def clean_units_required(self):
+        units = self.cleaned_data.get('units_required')
+        if units is None or units < 1:
+            raise forms.ValidationError("Units required must be at least 1.")
+        return units
 
 class RequestResponseForm(forms.ModelForm):
     class Meta:

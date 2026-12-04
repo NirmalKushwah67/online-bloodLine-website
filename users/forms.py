@@ -2,6 +2,7 @@ import os
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from PIL import Image, UnidentifiedImageError
+from core.validators import validate_adult_dob
 from .models import User
 
 PUBLIC_USER_TYPE_CHOICES = [
@@ -65,6 +66,12 @@ class UserRegistrationForm(forms.ModelForm):
         if user_type not in allowed:
             raise forms.ValidationError("Invalid account type selected.")
         return user_type
+
+    def clean_date_of_birth(self):
+        dob = self.cleaned_data.get('date_of_birth')
+        if dob:
+            validate_adult_dob(dob)
+        return dob
 
     def clean(self):
         cleaned_data = super().clean()

@@ -1,4 +1,5 @@
 from django import forms
+from core.validators import validate_adult_dob
 from users.models import BLOOD_GROUP_CHOICES
 from .models import DonorProfile, DonationRecord, GENDER_CHOICES
 
@@ -19,6 +20,12 @@ class DonorRegistrationForm(forms.ModelForm):
             'last_donation_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'medical_notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Any relevant health conditions or allergies'}),
         }
+
+    def clean_date_of_birth(self):
+        dob = self.cleaned_data.get('date_of_birth')
+        if dob:
+            validate_adult_dob(dob)
+        return dob
 
 class DonationRecordForm(forms.ModelForm):
     class Meta:

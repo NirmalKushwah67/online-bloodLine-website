@@ -10,7 +10,7 @@ from core.rate_limit import is_rate_limited
 from .models import User
 from .forms import UserRegistrationForm, UserLoginForm, UserProfileForm
 from donors.models import DonorProfile, DonationRecord
-from blood_requests.models import BloodRequest
+from blood_requests.models import BloodRequest, order_requests_by_urgency
 
 logger = logging.getLogger(__name__)
 
@@ -111,10 +111,12 @@ def dashboard_view(request):
     # Matching urgent active requests in user's city or for user's blood group
     matching_requests = []
     if donor_profile and donor_profile.is_available:
-        matching_requests = BloodRequest.objects.filter(
-            status='ACTIVE',
-            blood_group=donor_profile.blood_group
-        ).exclude(requester=user).order_by('-urgency', '-created_at')[:5]
+        matching_requests = order_requests_by_urgency(
+            BloodRequest.objects.filter(
+                status='ACTIVE',
+                blood_group=donor_profile.blood_group
+            ).exclude(requester=user)
+        )[:5]
 
     # Donor history records if applicable
     donation_history = []

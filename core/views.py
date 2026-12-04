@@ -1,13 +1,14 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.db.models import Count, Q
+from core.forms import ContactForm
 from core.rate_limit import is_rate_limited
 from donors.models import DonorProfile
-from blood_requests.models import BloodRequest
+from blood_requests.models import BloodRequest, order_requests_by_urgency
 from hospitals.models import Hospital
 
 def home_view(request):
-    recent_requests = BloodRequest.objects.filter(status='ACTIVE').order_by('-urgency', '-created_at')[:6]
+    recent_requests = order_requests_by_urgency(BloodRequest.objects.filter(status='ACTIVE'))[:6]
     featured_hospitals = Hospital.objects.prefetch_related('stock_levels').order_by('-created_at')[:4]
     total_donors_count = DonorProfile.objects.filter(is_available=True).count()
     active_requests_count = BloodRequest.objects.filter(status='ACTIVE').count()
@@ -29,15 +30,17 @@ def contact_view(request):
     if request.method == 'POST':
         if is_rate_limited(request, 'contact', limit=5, window_seconds=900):
             messages.error(request, "Too many messages sent. Please wait before trying again.")
-            return render(request, 'core/contact.html', status=429)
+            return render(request, 'core/contact.html', {'form': ContactForm()}, status=429)
 
-        name = request.POST.get('name')
-        email = request.POST.get('email')
-        subject = request.POST.get('subject')
-        message_text = request.POST.get('message')
-        messages.success(request, f"Thank you {name}! Your message has been sent successfully.")
-        return redirect('core:contact')
-    return render(request, 'core/contact.html')
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            contact_msg = form.save()
+            messages.success(request, f"Thank you {contact_msg.name}! Your message has been sent successfully.")
+            return redirect('core:contact')
+        messages.error(request, "Please correct the highlighted errors below.")
+    else:
+        form = ContactForm()
+    return render(request, 'core/contact.html', {'form': form})
 
 def map_view(request):
     return render(request, 'core/map.html')
