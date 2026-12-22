@@ -60,4 +60,4 @@ Open http://127.0.0.1:8001/ in the browser.
    - Show **Users** (how `HOSPITAL` accounts link via the `Hospital` field — blocked on public signup).
    - Show **Contact Messages** (submitted via `/contact/`).
    - Show **Donation Records** (the new record auto-created when `demo_requester_1` marked the offer completed).
-2. Mention key limitations honestly (no email/SMS notifications yet, local `LocMemCache` rate limiting, ephemeral media on Vercel, manual stock updates).
+2. Mention key limitations honestly (no email/SMS notifications yet, in-memory `LocMemCache` rate limiting, manual stock updates).

@@ -45,4 +45,4 @@
     Django's default `Referrer-Policy: same-origin` strips the `Referer` header on cross-origin tile requests, violating OpenStreetMap's tile usage policy. Setting `SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'` in `config/settings.py` sends the origin safely and restores tile loading.
 
 15. **Which database does BloodLine+ use and why?**
-    In `config/settings.py`, BloodLine+ uses Django's default **SQLite** database (`db.sqlite3`) so the college major project runs locally on Windows/VS Code with zero external database server setup. For long-term serverless deployments like Vercel (where local files are not persisted), a hosted database such as PostgreSQL should be configured.
+    In `config/settings.py`, BloodLine+ runs locally with Django's default **SQLite** database (`db.sqlite3`) so the college major project needs zero external database setup. For online hosting, use a host that supports persistent storage or a hosted PostgreSQL database.
