@@ -1,5 +1,4 @@
 import os
-import sys
 import django
 from datetime import date, timedelta
 
@@ -7,295 +6,343 @@ from datetime import date, timedelta
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
+from django.conf import settings
+from django.utils import timezone
 from django.utils.crypto import get_random_string
 from users.models import User
 from donors.models import DonorProfile, DonationRecord
-from blood_requests.models import BloodRequest, RequestResponse
+from blood_requests.models import BloodRequest
 from hospitals.models import Hospital, BloodStock
 
+
+def _resolve_password(env_var_name):
+    value = os.environ.get(env_var_name)
+    if value:
+        return value, f"environment variable {env_var_name}"
+    return get_random_string(20), f"randomly generated (set {env_var_name} to choose a local password)"
+
+
 def run_seed():
-    print("=== SEEDING BLOODCONNECT+ DEMO DATA ===")
+    if os.environ.get('VERCEL') or not settings.DEBUG:
+        raise RuntimeError("Demo seed_data.py must never run in production (DEBUG=False or VERCEL).")
 
-    # 1. Create Superuser / Admin User (only if SEED_ADMIN_PASSWORD is set in env)
-    admin_password = os.environ.get('SEED_ADMIN_PASSWORD')
-    if admin_password:
-        admin_user, created = User.objects.get_or_create(
-            username='admin',
-            defaults={
-                'first_name': 'System',
-                'last_name': 'Admin',
-                'email': 'admin@bloodconnect.org',
-                'user_type': 'ADMIN',
-                'is_staff': True,
-                'is_superuser': True,
-                'city': 'Ahmedabad',
-                'phone_number': '+91 98765 00000',
-            }
-        )
-        if created:
-            admin_user.set_password(admin_password)
-            admin_user.save()
-            print("Created Superuser: admin (password from SEED_ADMIN_PASSWORD)")
+    print("=== SEEDING (Demo) DATA FOR LOCAL DEVELOPMENT ONLY ===")
+    today = timezone.localdate()
+    admin_password, admin_pw_source = _resolve_password('SEED_ADMIN_PASSWORD')
+    demo_password, demo_pw_source = _resolve_password('SEED_DEMO_PASSWORD')
 
-    # 2. Create Sample Hospitals & Regional Blood Banks
-    hospitals_data = [
-        {
-            'name': 'Civil Hospital & Apex Blood Bank',
-            'type': 'GOVERNMENT',
-            'city': 'Ahmedabad',
-            'state': 'Gujarat',
-            'address': 'Asarwa, Near GCS College, Ahmedabad - 380016',
-            'phone': '+91 79 2268 3721',
-            'emergency_phone': '+91 79 2268 1080',
-            'lat': 23.0531,
-            'lng': 72.5922,
-            'operates_24_7': True,
+    # 1. Admin Account
+    admin_user, admin_created = User.objects.get_or_create(
+        username='admin',
+        defaults={
+            'first_name': 'System',
+            'last_name': 'Admin',
+            'email': 'admin@bloodline.example',
+            'user_type': 'ADMIN',
+            'is_staff': True,
+            'is_superuser': True,
+            'city': 'Indore',
+            'phone_number': '+91 00000 00000',
+            'date_of_birth': date(1990, 1, 1),
         },
+    )
+    if admin_created:
+        admin_user.set_password(admin_password)
+        admin_user.save()
+
+    # 2. (Demo) Blood Banks with Sample Stock
+    demo_blood_banks = [
         {
-            'name': 'Apollo Multispecialty Hospital',
-            'type': 'PRIVATE',
-            'city': 'Ahmedabad',
-            'state': 'Gujarat',
-            'address': 'Plot 1A, Bhat GIDC Estate, Gandhinagar Highway, Ahmedabad - 382428',
-            'phone': '+91 79 6670 1800',
-            'emergency_phone': '+91 79 6670 1066',
-            'lat': 23.1118,
-            'lng': 72.6247,
-            'operates_24_7': True,
-        },
-        {
-            'name': 'Indian Red Cross Society Blood Bank',
+            'name': 'Indore Central Blood Bank (Demo)',
             'type': 'BLOOD_BANK',
-            'city': 'Ahmedabad',
-            'state': 'Gujarat',
-            'address': 'Ashram Road, Opp Old Vadaj Bus Stop, Ahmedabad - 380013',
-            'phone': '+91 79 2755 1234',
-            'emergency_phone': '+91 79 2755 9999',
-            'lat': 23.0300,
-            'lng': 72.5800,
+            'city': 'Indore',
+            'state': 'Madhya Pradesh',
+            'address': 'Demo Address 1, Indore, MP (Sample Only)',
+            'phone': '+91 00000 00001',
+            'emergency_phone': '+91 00000 00101',
+            'lat': 22.7196,
+            'lng': 75.8577,
             'operates_24_7': True,
+            'stock': {'A+': 6, 'A-': 2, 'B+': 8, 'B-': 1, 'AB+': 3, 'AB-': 1, 'O+': 10, 'O-': 2},
         },
         {
-            'name': 'Sterling Hospital & Trauma Center',
-            'type': 'PRIVATE',
-            'city': 'Ahmedabad',
-            'state': 'Gujarat',
-            'address': 'Sterling Hospital Road, Memnagar, Ahmedabad - 380052',
-            'phone': '+91 79 4001 0000',
-            'emergency_phone': '+91 79 4001 0108',
-            'lat': 23.0505,
-            'lng': 72.5350,
+            'name': 'Ujjain Regional Blood Center (Demo)',
+            'type': 'BLOOD_BANK',
+            'city': 'Ujjain',
+            'state': 'Madhya Pradesh',
+            'address': 'Demo Address 2, Ujjain, MP (Sample Only)',
+            'phone': '+91 00000 00002',
+            'emergency_phone': '+91 00000 00102',
+            'lat': 23.1765,
+            'lng': 75.7885,
             'operates_24_7': True,
+            'stock': {'A+': 4, 'A-': 1, 'B+': 5, 'B-': 2, 'AB+': 2, 'AB-': 0, 'O+': 7, 'O-': 1},
         },
         {
-            'name': 'AIIMS Trauma Center & Blood Transfusion Unit',
-            'type': 'GOVERNMENT',
-            'city': 'New Delhi',
-            'state': 'Delhi',
-            'address': 'Sri Aurobindo Marg, Ansari Nagar, New Delhi - 110029',
-            'phone': '+91 11 2658 8500',
-            'emergency_phone': '+91 11 2658 1080',
-            'lat': 28.5672,
-            'lng': 77.2100,
+            'name': 'Dewas Blood Storage Bank (Demo)',
+            'type': 'BLOOD_BANK',
+            'city': 'Dewas',
+            'state': 'Madhya Pradesh',
+            'address': 'Demo Address 3, Dewas, MP (Sample Only)',
+            'phone': '+91 00000 00003',
+            'emergency_phone': '+91 00000 00103',
+            'lat': 22.9676,
+            'lng': 76.0534,
+            'operates_24_7': False,
+            'stock': {'A+': 3, 'A-': 0, 'B+': 4, 'B-': 1, 'AB+': 1, 'AB-': 0, 'O+': 5, 'O-': 1},
+        },
+        {
+            'name': 'Khargone Blood Center (Demo)',
+            'type': 'BLOOD_BANK',
+            'city': 'Khargone',
+            'state': 'Madhya Pradesh',
+            'address': 'Demo Address 4, Khargone, MP (Sample Only)',
+            'phone': '+91 00000 00004',
+            'emergency_phone': '+91 00000 00104',
+            'lat': 21.8235,
+            'lng': 75.6102,
             'operates_24_7': True,
+            'stock': {'A+': 2, 'A-': 1, 'B+': 3, 'B-': 0, 'AB+': 2, 'AB-': 1, 'O+': 6, 'O-': 2},
+        },
+        {
+            'name': 'Dhar District Blood Bank (Demo)',
+            'type': 'BLOOD_BANK',
+            'city': 'Dhar',
+            'state': 'Madhya Pradesh',
+            'address': 'Demo Address 5, Dhar, MP (Sample Only)',
+            'phone': '+91 00000 00005',
+            'emergency_phone': '+91 00000 00105',
+            'lat': 22.6013,
+            'lng': 75.3025,
+            'operates_24_7': False,
+            'stock': {'A+': 3, 'A-': 1, 'B+': 2, 'B-': 1, 'AB+': 1, 'AB-': 0, 'O+': 4, 'O-': 1},
         },
     ]
 
-    hospitals_objs = []
-    for hd in hospitals_data:
-        h, _ = Hospital.objects.get_or_create(
-            name=hd['name'],
+    primary_bank = None
+    for bank in demo_blood_banks:
+        hosp, _ = Hospital.objects.get_or_create(
+            name=bank['name'],
             defaults={
-                'hospital_type': hd['type'],
-                'city': hd['city'],
-                'state': hd['state'],
-                'address': hd['address'],
-                'contact_phone': hd['phone'],
-                'emergency_phone': hd['emergency_phone'],
-                'latitude': hd['lat'],
-                'longitude': hd['lng'],
-                'operates_24_7': hd['operates_24_7'],
-            }
+                'hospital_type': bank['type'],
+                'city': bank['city'],
+                'state': bank['state'],
+                'address': bank['address'],
+                'contact_phone': bank['phone'],
+                'emergency_phone': bank['emergency_phone'],
+                'latitude': bank['lat'],
+                'longitude': bank['lng'],
+                'operates_24_7': bank['operates_24_7'],
+            },
         )
-        hospitals_objs.append(h)
-        # Create blood stock levels
-        for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']:
-            import random
-            units = random.randint(3, 25)
-            BloodStock.objects.update_or_create(
-                hospital=h, blood_group=bg,
-                defaults={'units_available': units}
+        if primary_bank is None:
+            primary_bank = hosp
+        for bg, units in bank['stock'].items():
+            BloodStock.objects.get_or_create(
+                hospital=hosp,
+                blood_group=bg,
+                defaults={'units_available': units},
             )
-    print(f"Seeded {len(hospitals_objs)} Hospitals & Blood Centers with Stock Levels.")
 
-    # 3. Create Sample Voluntary Donors
-    donors_list = [
+    # 3. Linked HOSPITAL Staff User
+    hospital_user, hosp_user_created = User.objects.get_or_create(
+        username='demo_hospital_indore',
+        defaults={
+            'first_name': 'Indore Bank',
+            'last_name': 'Staff (Demo)',
+            'email': 'hospital_indore@bloodline.example',
+            'user_type': 'HOSPITAL',
+            'hospital': primary_bank,
+            'city': 'Indore',
+            'phone_number': '+91 00000 00999',
+            'date_of_birth': date(1988, 3, 12),
+        },
+    )
+    if hosp_user_created:
+        hospital_user.set_password(demo_password)
+        hospital_user.save()
+    elif hospital_user.hospital_id is None and primary_bank is not None:
+        hospital_user.hospital = primary_bank
+        hospital_user.save(update_fields=['hospital'])
+
+    # 4. Three (Demo) Donors with Different Blood Groups & Complete Details
+    demo_donors = [
         {
-            'username': 'rahul_sharma',
-            'name': ('Rahul', 'Sharma'),
-            'email': 'rahul@example.com',
-            'blood': 'O+',
-            'city': 'Ahmedabad',
-            'phone': '+91 98250 11223',
+            'username': 'demo_donor_indore',
+            'first_name': 'Asha',
+            'last_name': 'Donor (Demo)',
+            'email': 'donor_indore@bloodline.example',
+            'blood_group': 'O-',
+            'gender': 'F',
+            'city': 'Indore',
+            'address': 'Demo Area 1, Indore, MP',
+            'phone': '+91 00000 10001',
             'dob': date(1996, 5, 14),
             'available': True,
-            'last_donated': date.today() - timedelta(days=120),
+            'last_donated': today - timedelta(days=150),  # Eligible (F >= 120d)
         },
         {
-            'username': 'priya_patel',
-            'name': ('Priya', 'Patel'),
-            'email': 'priya@example.com',
-            'blood': 'A+',
-            'city': 'Ahmedabad',
-            'phone': '+91 98980 44556',
-            'dob': date(1998, 11, 22),
+            'username': 'demo_donor_khargone',
+            'first_name': 'Rohan',
+            'last_name': 'Donor (Demo)',
+            'email': 'donor_khargone@bloodline.example',
+            'blood_group': 'B+',
+            'gender': 'M',
+            'city': 'Khargone',
+            'address': 'Demo Area 2, Khargone, MP',
+            'phone': '+91 00000 10002',
+            'dob': date(1998, 9, 22),
             'available': True,
-            'last_donated': date.today() - timedelta(days=180),
+            'last_donated': today - timedelta(days=120),  # Eligible (M >= 90d)
         },
         {
-            'username': 'amit_verma',
-            'name': ('Amit', 'Verma'),
-            'email': 'amit@example.com',
-            'blood': 'B+',
-            'city': 'Ahmedabad',
-            'phone': '+91 97129 77889',
-            'dob': date(1992, 3, 9),
+            'username': 'demo_donor_mhow',
+            'first_name': 'Karan',
+            'last_name': 'Donor (Demo)',
+            'email': 'donor_mhow@bloodline.example',
+            'blood_group': 'A+',
+            'gender': 'M',
+            'city': 'Mhow (Dr. Ambedkar Nagar)',
+            'address': 'Demo Area 3, Mhow, MP',
+            'phone': '+91 00000 10003',
+            'dob': date(1994, 11, 3),
             'available': True,
-            'last_donated': None,
-        },
-        {
-            'username': 'sneha_gupta',
-            'name': ('Sneha', 'Gupta'),
-            'email': 'sneha@example.com',
-            'blood': 'O-',
-            'city': 'New Delhi',
-            'phone': '+91 99100 33445',
-            'dob': date(1995, 8, 30),
-            'available': True,
-            'last_donated': date.today() - timedelta(days=95),
-        },
-        {
-            'username': 'vikram_singh',
-            'name': ('Vikram', 'Singh'),
-            'email': 'vikram@example.com',
-            'blood': 'AB+',
-            'city': 'Mumbai',
-            'phone': '+91 98200 55667',
-            'dob': date(1990, 1, 15),
-            'available': True,
-            'last_donated': date.today() - timedelta(days=200),
+            'last_donated': today - timedelta(days=30),   # In cooldown (M < 90d)
         },
     ]
 
-    donor_users = []
-    for dd in donors_list:
+    for dd in demo_donors:
         u, u_created = User.objects.get_or_create(
             username=dd['username'],
             defaults={
-                'first_name': dd['name'][0],
-                'last_name': dd['name'][1],
+                'first_name': dd['first_name'],
+                'last_name': dd['last_name'],
                 'email': dd['email'],
                 'user_type': 'DONOR',
-                'blood_group': dd['blood'],
+                'blood_group': dd['blood_group'],
                 'city': dd['city'],
+                'address': dd['address'],
                 'phone_number': dd['phone'],
                 'date_of_birth': dd['dob'],
-            }
+            },
         )
         if u_created:
-            u.set_password(get_random_string(20))
+            u.set_password(demo_password)
             u.save()
 
-        dp, _ = DonorProfile.objects.update_or_create(
+        dp, _ = DonorProfile.objects.get_or_create(
             user=u,
             defaults={
-                'blood_group': dd['blood'],
-                'gender': 'M' if dd['username'] != 'priya_patel' and dd['username'] != 'sneha_gupta' else 'F',
+                'blood_group': dd['blood_group'],
+                'gender': dd['gender'],
                 'date_of_birth': dd['dob'],
                 'is_available': dd['available'],
                 'last_donation_date': dd['last_donated'],
                 'city': dd['city'],
-                'total_donations': 3 if dd['last_donated'] else 0,
-            }
+                'address': dd['address'],
+                'total_donations': 1 if dd['last_donated'] else 0,
+            },
         )
-        donor_users.append(u)
-
         if dd['last_donated']:
             DonationRecord.objects.get_or_create(
                 donor=dp,
-                hospital_name='Civil Hospital',
+                hospital_name='Indore Central Blood Bank (Demo)',
                 donation_date=dd['last_donated'],
-                defaults={'units_donated': 1, 'status': 'COMPLETED'}
+                defaults={'units_donated': 1, 'status': 'COMPLETED', 'notes': 'Sample seed record.'},
             )
 
-    print(f"Seeded {len(donor_users)} Voluntary Donor Accounts.")
-
-    # 4. Create Sample Emergency Blood Requests
-    requests_data = [
+    # 5. Two (Demo) Requesters
+    demo_requesters = [
         {
-            'patient': 'Ramesh Mehta',
-            'blood': 'B+',
-            'units': 2,
-            'hospital': 'Apollo Multispecialty Hospital',
-            'city': 'Ahmedabad',
-            'address': 'Plot 1A, Bhat GIDC Estate, Ahmedabad',
-            'urgency': 'EMERGENCY',
-            'req_date': date.today() + timedelta(days=1),
-            'contact_name': 'Kavita Mehta',
-            'contact_phone': '+91 98240 99887',
-            'requester': donor_users[0],
-            'status': 'ACTIVE',
+            'username': 'demo_requester_1',
+            'first_name': 'Meera',
+            'last_name': 'Requester (Demo)',
+            'email': 'requester1@bloodline.example',
+            'blood_group': 'O+',
+            'city': 'Indore',
+            'address': 'Demo Colony 1, Indore, MP',
+            'phone': '+91 00000 20001',
+            'dob': date(1992, 4, 10),
         },
         {
-            'patient': 'Aarav Joshi',
-            'blood': 'O-',
-            'units': 1,
-            'hospital': 'Civil Hospital & Apex Blood Bank',
-            'city': 'Ahmedabad',
-            'address': 'Asarwa, Ahmedabad',
-            'urgency': 'HIGH',
-            'req_date': date.today() + timedelta(days=2),
-            'contact_name': 'Suresh Joshi',
-            'contact_phone': '+91 97230 44332',
-            'requester': donor_users[1],
-            'status': 'ACTIVE',
-        },
-        {
-            'patient': 'Sunita Rao',
-            'blood': 'A+',
-            'units': 3,
-            'hospital': 'AIIMS Trauma Center',
-            'city': 'New Delhi',
-            'address': 'Ansari Nagar, New Delhi',
-            'urgency': 'EMERGENCY',
-            'req_date': date.today(),
-            'contact_name': 'Rajesh Rao',
-            'contact_phone': '+91 98110 55443',
-            'requester': donor_users[3],
-            'status': 'ACTIVE',
+            'username': 'demo_requester_2',
+            'first_name': 'Vikram',
+            'last_name': 'Requester (Demo)',
+            'email': 'requester2@bloodline.example',
+            'blood_group': 'B+',
+            'city': 'Ujjain',
+            'address': 'Demo Colony 2, Ujjain, MP',
+            'phone': '+91 00000 20002',
+            'dob': date(1991, 8, 25),
         },
     ]
 
-    for rd in requests_data:
-        req_obj, _ = BloodRequest.objects.get_or_create(
-            patient_name=rd['patient'],
-            blood_group=rd['blood'],
+    requester_users = []
+    for rq in demo_requesters:
+        u, u_created = User.objects.get_or_create(
+            username=rq['username'],
             defaults={
-                'requester': rd['requester'],
-                'units_required': rd['units'],
-                'hospital_name': rd['hospital'],
-                'city': rd['city'],
-                'address': rd['address'],
-                'urgency': rd['urgency'],
-                'required_date': rd['req_date'],
-                'contact_name': rd['contact_name'],
-                'contact_phone': rd['contact_phone'],
-                'status': rd['status'],
-            }
+                'first_name': rq['first_name'],
+                'last_name': rq['last_name'],
+                'email': rq['email'],
+                'user_type': 'REQUESTER',
+                'blood_group': rq['blood_group'],
+                'city': rq['city'],
+                'address': rq['address'],
+                'phone_number': rq['phone'],
+                'date_of_birth': rq['dob'],
+            },
         )
+        if u_created:
+            u.set_password(demo_password)
+            u.save()
+        requester_users.append(u)
 
-    print("Seeded Active Emergency Blood Requests.")
-    print("=== SEEDING COMPLETED SUCCESSFULLY ===")
+    # 6. Two Active (Demo) Blood Requests
+    BloodRequest.objects.get_or_create(
+        patient_name='Sample Patient One (Demo)',
+        defaults={
+            'requester': requester_users[0],
+            'blood_group': 'O+',
+            'units_required': 2,
+            'hospital_name': 'Indore Central Blood Bank (Demo)',
+            'city': 'Indore',
+            'address': 'Demo Address 1, Indore, MP (Sample Only)',
+            'urgency': 'EMERGENCY',
+            'required_date': today + timedelta(days=1),
+            'contact_name': 'Meera Requester (Demo)',
+            'contact_phone': '+91 00000 20001',
+            'additional_notes': 'Sample demo request for local testing only.',
+            'status': 'ACTIVE',
+        },
+    )
+    BloodRequest.objects.get_or_create(
+        patient_name='Sample Patient Two (Demo)',
+        defaults={
+            'requester': requester_users[1],
+            'blood_group': 'B+',
+            'units_required': 1,
+            'hospital_name': 'Ujjain Regional Blood Center (Demo)',
+            'city': 'Ujjain',
+            'address': 'Demo Address 2, Ujjain, MP (Sample Only)',
+            'urgency': 'HIGH',
+            'required_date': today + timedelta(days=2),
+            'contact_name': 'Vikram Requester (Demo)',
+            'contact_phone': '+91 00000 20002',
+            'additional_notes': 'Sample demo request for local testing only.',
+            'status': 'ACTIVE',
+        },
+    )
+
+    print("Seeded summary:")
+    print(f"  Blood banks (Demo) : {len(demo_blood_banks)} (with sample stock)")
+    print(f"  Admin username     : admin | password source: {admin_pw_source}")
+    print(f"  Hospital username  : demo_hospital_indore | linked to: {primary_bank.name} | password source: {demo_pw_source}")
+    print(f"  Donor usernames    : demo_donor_indore (O-), demo_donor_khargone (B+), demo_donor_mhow (A+, in cooldown) | password source: {demo_pw_source}")
+    print(f"  Requester usernames: demo_requester_1, demo_requester_2 | password source: {demo_pw_source}")
+    print("  Active requests    : 2 (O+ EMERGENCY in Indore, B+ HIGH in Ujjain)")
+    print("=== (Demo) SEEDING COMPLETE ===")
+
 
 if __name__ == '__main__':
     run_seed()

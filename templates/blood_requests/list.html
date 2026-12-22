@@ -36,7 +36,12 @@
 
             <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" for="city">City / Location</label>
-                <input type="text" name="city" id="city" value="{{ selected_city }}" class="form-control" placeholder="e.g. Ahmedabad, Mumbai">
+                <select name="city" id="city" class="form-select">
+                    <option value="">All Cities</option>
+                    {% for c in TARGET_CITIES %}
+                        <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">

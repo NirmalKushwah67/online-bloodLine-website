@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}User Dashboard - BloodConnect+{% endblock %}
+{% block title %}User Dashboard - BloodLine+{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -15,7 +15,10 @@
             </p>
         </div>
 
-        <div style="display: flex; gap: 0.75rem;">
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            {% if user.user_type == 'HOSPITAL' %}
+                <a href="{% url 'hospitals:stock_dashboard' %}" class="btn btn-primary btn-sm">Blood Stock Dashboard</a>
+            {% endif %}
             <a href="{% url 'blood_requests:create' %}" class="btn btn-primary btn-sm">+ Create Blood Request</a>
             <a href="{% url 'donors:register_donor' %}" class="btn btn-outline-primary btn-sm">Edit Donor Profile</a>
         </div>
@@ -152,6 +155,43 @@
             </p>
         {% endif %}
     </div>
+
+    <!-- My Donation Offers -->
+    {% if my_offers %}
+        <div class="card" style="margin-bottom: 2.5rem;">
+            <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem;">My Donation Offers</h2>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Blood Request</th>
+                            <th>Blood Group</th>
+                            <th>Hospital</th>
+                            <th>Offer Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for offer in my_offers %}
+                            <tr>
+                                <td><strong>{{ offer.blood_request.patient_name }}</strong></td>
+                                <td><span class="badge badge-blood">{{ offer.blood_request.blood_group }}</span></td>
+                                <td>{{ offer.blood_request.hospital_name }}, {{ offer.blood_request.city }}</td>
+                                <td>
+                                    <span class="badge {% if offer.status == 'COMPLETED' %}badge-success{% elif offer.status == 'ACCEPTED' %}badge-info{% elif offer.status == 'DECLINED' %}badge-danger{% else %}badge-warning{% endif %}">
+                                        {{ offer.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'blood_requests:detail' offer.blood_request.pk %}" class="btn btn-outline-primary btn-sm">View</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
 
     <!-- Donation Log -->
     {% if donation_history %}

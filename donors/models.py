@@ -1,5 +1,7 @@
+from datetime import timedelta
 from django.db import models
 from django.conf import settings
+from django.utils import timezone
 from users.models import BLOOD_GROUP_CHOICES
 
 GENDER_CHOICES = [
@@ -19,7 +21,7 @@ class DonorProfile(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='donor_profile'
     )
     blood_group = models.CharField(max_length=5, choices=BLOOD_GROUP_CHOICES)
-    gender = models.CharField(max_length=1, choices=GENDER_CHOICES, default='M')
+    gender = models.CharField(max_length=1, choices=GENDER_CHOICES, blank=True, default='')
     date_of_birth = models.DateField(blank=True, null=True)
     is_available = models.BooleanField(default=True, verbose_name="Available to Donate")
     last_donation_date = models.DateField(blank=True, null=True)
@@ -41,14 +43,25 @@ class DonorProfile(models.Model):
         return f"{self.user.get_full_name() or self.user.username} ({self.blood_group}) - {self.city}"
 
     @property
+    def cooldown_days(self):
+        return 90 if self.gender == 'M' else 120
+
+    @property
+    def next_eligible_date(self):
+        if not self.last_donation_date:
+            return None
+        return self.last_donation_date + timedelta(days=self.cooldown_days)
+
+    @property
+    def is_eligible_by_gap(self):
+        next_date = self.next_eligible_date
+        if not next_date:
+            return True
+        return timezone.localdate() >= next_date
+
+    @property
     def can_donate(self):
-        if not self.is_available:
-            return False
-        if self.last_donation_date:
-            from datetime import date
-            days_since = (date.today() - self.last_donation_date).days
-            return days_since >= 90
-        return True
+        return self.is_available and self.is_eligible_by_gap
 
 class DonationRecord(models.Model):
     donor = models.ForeignKey(

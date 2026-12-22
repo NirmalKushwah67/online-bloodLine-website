@@ -1,11 +1,15 @@
+from datetime import timedelta
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Case, IntegerField, Q, Value, When
+from django.utils import timezone
 
+from core.constants import TARGET_CITIES
 from .models import DonorProfile, DonationRecord
 from .forms import DonorRegistrationForm, DonationRecordForm
+from blood_requests.models import RequestResponse
 
 def donor_search_view(request):
     blood_group = request.GET.get('blood_group', '').strip()
@@ -15,7 +19,7 @@ def donor_search_view(request):
     else:
         available_only = '1'
 
-    donors = DonorProfile.objects.select_related('user').all()
+    donors = DonorProfile.objects.select_related('user').filter(city__in=TARGET_CITIES)
 
     if available_only == '1':
         donors = donors.filter(is_available=True)
@@ -25,6 +29,19 @@ def donor_search_view(request):
 
     if city:
         donors = donors.filter(city__icontains=city)
+
+    today = timezone.localdate()
+    eligible_cutoff_m = today - timedelta(days=90)
+    eligible_cutoff_other = today - timedelta(days=120)
+    donors = donors.annotate(
+        is_eligible_rank=Case(
+            When(last_donation_date__isnull=True, then=Value(0)),
+            When(gender='M', last_donation_date__lte=eligible_cutoff_m, then=Value(0)),
+            When(~Q(gender='M'), last_donation_date__lte=eligible_cutoff_other, then=Value(0)),
+            default=Value(1),
+            output_field=IntegerField(),
+        )
+    ).order_by('is_eligible_rank', '-created_at')
 
     paginator = Paginator(donors, 12)
     page_number = request.GET.get('page')
@@ -50,7 +67,8 @@ def register_donor_view(request):
             profile = form.save(commit=False)
             profile.user = user
             profile.save()
-            user.user_type = 'DONOR'
+            if user.user_type == 'REQUESTER':
+                user.user_type = 'DONOR'
             user.blood_group = profile.blood_group
             user.city = profile.city
             user.save()
@@ -78,7 +96,15 @@ def donor_detail_view(request, pk):
     can_view_private = request.user.is_authenticated and (
         request.user == donor.user or request.user.is_staff
     )
-    can_view_contact = request.user.is_authenticated
+    has_accepted_offer = (
+        request.user.is_authenticated
+        and RequestResponse.objects.filter(
+            blood_request__requester=request.user,
+            donor=donor.user,
+            status__in=('ACCEPTED', 'COMPLETED'),
+        ).exists()
+    )
+    can_view_contact = can_view_private or has_accepted_offer
 
     return render(request, 'donors/donor_detail.html', {
         'donor': donor,

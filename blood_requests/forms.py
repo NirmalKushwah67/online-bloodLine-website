@@ -1,9 +1,15 @@
 from django import forms
 from django.utils import timezone
+from core.constants import CITY_CHOICES, build_city_choices
 from .models import BloodRequest, RequestResponse
 from users.models import BLOOD_GROUP_CHOICES
 
 class BloodRequestForm(forms.ModelForm):
+    city = forms.ChoiceField(
+        choices=CITY_CHOICES,
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+
     class Meta:
         model = BloodRequest
         fields = [
@@ -16,7 +22,6 @@ class BloodRequestForm(forms.ModelForm):
             'blood_group': forms.Select(attrs={'class': 'form-select'}),
             'units_required': forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'max': 20}),
             'hospital_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Hospital / Clinic Name'}),
-            'city': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'City'}),
             'address': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Full Address'}),
             'urgency': forms.Select(attrs={'class': 'form-select'}),
             'required_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
@@ -24,6 +29,11 @@ class BloodRequestForm(forms.ModelForm):
             'contact_phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Contact Mobile Number'}),
             'additional_notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Any specific blood component or emergency instructions'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current_city = getattr(self.instance, 'city', None) or self.initial.get('city')
+        self.fields['city'].choices = build_city_choices(current_city)
 
     def clean_required_date(self):
         required_date = self.cleaned_data.get('required_date')

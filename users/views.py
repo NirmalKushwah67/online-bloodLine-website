@@ -2,6 +2,7 @@ import logging
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.db import transaction
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -10,7 +11,7 @@ from core.rate_limit import is_rate_limited
 from .models import User
 from .forms import UserRegistrationForm, UserLoginForm, UserProfileForm
 from donors.models import DonorProfile, DonationRecord
-from blood_requests.models import BloodRequest, order_requests_by_urgency
+from blood_requests.models import BloodRequest, RequestResponse, order_requests_by_urgency
 
 logger = logging.getLogger(__name__)
 
@@ -32,21 +33,8 @@ def register_view(request):
                     user.set_password(form.cleaned_data['password'])
                     user.save()
 
-                    # If registered as DONOR, ensure profile exists
-                    if user.user_type == 'DONOR':
-                        DonorProfile.objects.get_or_create(
-                            user=user,
-                            defaults={
-                                'blood_group': user.blood_group or 'O+',
-                                'city': user.city or 'Default City',
-                                'address': user.address or '',
-                                'date_of_birth': user.date_of_birth,
-                                'is_available': True,
-                            }
-                        )
-
                     messages.success(
-                        request, f"Welcome to BloodConnect+, {user.first_name or user.username}! Account created successfully."
+                        request, f"Welcome to BloodLine+, {user.first_name or user.username}! Account created successfully."
                     )
                     login(request, user)
                     return redirect('users:dashboard')
@@ -72,29 +60,29 @@ def login_view(request):
 
         form = UserLoginForm(request, data=request.POST)
         if form.is_valid():
-            username = form.cleaned_data.get('username')
-            password = form.cleaned_data.get('password')
-            user = authenticate(request, username=username, password=password)
-            if user is not None:
-                login(request, user)
-                messages.success(request, f"Welcome back, {user.get_full_name() or user.username}!")
-                next_url = request.POST.get('next') or request.GET.get('next')
-                if next_url and url_has_allowed_host_and_scheme(
-                    next_url,
-                    allowed_hosts={request.get_host()},
-                    require_https=request.is_secure(),
-                ):
-                    return redirect(next_url)
-                return redirect('users:dashboard')
-            else:
-                messages.error(request, "Invalid username or password.")
+            user = form.get_user()
+            login(request, user)
+            messages.success(request, f"Welcome back, {user.get_full_name() or user.username}!")
+            next_url = request.POST.get('next') or request.GET.get('next')
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
+            return redirect('users:dashboard')
         else:
-            messages.error(request, "Invalid login credentials.")
+            non_field = form.non_field_errors()
+            if non_field:
+                messages.error(request, non_field[0])
+            else:
+                messages.error(request, "Invalid login credentials.")
     else:
         form = UserLoginForm()
 
     return render(request, 'users/login.html', {'form': form})
 
+@require_POST
 def logout_view(request):
     logout(request)
     messages.info(request, "You have been logged out successfully.")
@@ -118,6 +106,9 @@ def dashboard_view(request):
             ).exclude(requester=user)
         )[:5]
 
+    # Donor's own offers to help on other requests
+    my_offers = RequestResponse.objects.filter(donor=user).select_related('blood_request').order_by('-created_at')
+
     # Donor history records if applicable
     donation_history = []
     if donor_profile:
@@ -126,6 +117,7 @@ def dashboard_view(request):
     context = {
         'donor_profile': donor_profile,
         'my_requests': my_requests,
+        'my_offers': my_offers,
         'matching_requests': matching_requests,
         'donation_history': donation_history,
     }

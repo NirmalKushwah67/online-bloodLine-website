@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Blood Stock Dashboard{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 920px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 2.1rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
+                Blood Stock Dashboard
+            </h1>
+            <p style="color: var(--text-secondary);">
+                {% if hospital %}
+                    Managing inventory for <strong>{{ hospital.name }}</strong> ({{ hospital.city }})
+                {% else %}
+                    Manage blood unit counts for your assigned hospital or blood bank.
+                {% endif %}
+            </p>
+        </div>
+        {% if hospital %}
+            <a href="{% url 'hospitals:detail' hospital.pk %}" class="btn btn-outline-primary btn-sm">View Public Page &rarr;</a>
+        {% endif %}
+    </div>
+
+    {% if hospital and form %}
+        <div class="card">
+            <form method="POST" action="{% url 'hospitals:stock_dashboard' %}">
+                {% csrf_token %}
+                <div class="grid-4">
+                    {% for field in form %}
+                        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem; text-align: center;">
+                            <div class="blood-type-badge" style="width: 48px; height: 48px; margin: 0 auto 0.75rem auto;">
+                                {{ field.label }}
+                            </div>
+                            <label class="form-label" for="{{ field.id_for_label }}" style="font-size: 0.8rem;">Units Available</label>
+                            {{ field }}
+                            {% for error in field.errors %}
+                                <div style="color: var(--danger); font-size: 0.8rem; margin-top: 0.35rem;">{{ error }}</div>
+                            {% endfor %}
+                            {% if field.field.last_updated %}
+                                <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.5rem;">
+                                    Updated: {{ field.field.last_updated|date:"d M Y, h:i A" }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">
+                        Enter whole numbers (0 or higher). Public pages remind visitors: <strong>Call to confirm availability</strong>.
+                    </p>
+                    <button type="submit" class="btn btn-primary btn-lg" id="btnSaveBloodStock">
+                        Save Stock Updates
+                    </button>
+                </div>
+            </form>
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="empty-state">
+                <div class="empty-icon">&#x1F3E5;</div>
+                <div class="empty-title">No Linked Hospital or Blood Bank</div>
+                <p style="color: var(--text-secondary);">
+                    Your HOSPITAL account is not linked to a hospital or blood bank yet. Please ask an administrator to link your account in Django Admin.
+                </p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

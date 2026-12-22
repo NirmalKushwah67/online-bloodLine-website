@@ -36,7 +36,7 @@
                         <strong>Emergency Helpline:</strong> <a href="tel:{{ hospital.emergency_phone }}" style="color: var(--danger); font-weight: 700;">{{ hospital.emergency_phone }}</a>
                     </p>
                 {% endif %}
-                <p style="font-size: 0.9rem;"><strong>Email:</strong> {{ hospital.email|default:"contact@hospital.org" }}</p>
+                <p style="font-size: 0.9rem;"><strong>Email:</strong> {{ hospital.email|default:"Not provided" }}</p>
             </div>
 
             <div style="background: var(--surface); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
@@ -46,7 +46,17 @@
             </div>
         </div>
 
-        <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem;">Available Blood Bank Stock Inventory</h2>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+            <div>
+                <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 0.2rem;">Available Blood Bank Stock Inventory</h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">
+                    {% if hospital.latest_stock_update %}
+                        Last updated: {{ hospital.latest_stock_update|date:"d M Y, h:i A" }} &bull;
+                    {% endif %}
+                    <strong>Call to confirm availability.</strong>
+                </p>
+            </div>
+        </div>
         <div class="grid-4">
             {% for stock in stock_levels %}
                 <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem; text-align: center; box-shadow: var(--shadow-sm);">
@@ -58,6 +68,9 @@
                     </div>
                     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">
                         Units Available
+                    </div>
+                    <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.45rem;">
+                        Last updated: {{ stock.last_updated|date:"d M Y, h:i A" }}
                     </div>
                 </div>
             {% empty %}

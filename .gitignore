@@ -1,9 +1,12 @@
 *.pyc
 __pycache__/
 *.sqlite3
+*.zip
 .env
 media/*
 !media/.gitkeep
 static_root/
+venv/
+.venv/
 .vscode/
 .idea/

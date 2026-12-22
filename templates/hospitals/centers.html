@@ -26,6 +26,15 @@
                         <div class="donor-info-item">
                             <span>&#x1F4DE;</span> <strong>Phone:</strong> <a href="tel:{{ center.contact_phone }}">{{ center.contact_phone }}</a>
                         </div>
+                        <div class="donor-info-item">
+                            <span>&#x1F4E6;</span> <strong>Stock:</strong> {{ center.total_stock_units }} unit(s)
+                            {% if center.latest_stock_update %}
+                                &bull; Last updated {{ center.latest_stock_update|date:"d M Y, h:i A" }}
+                            {% endif %}
+                        </div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">
+                            Call to confirm availability.
+                        </div>
                     </div>
                 </div>
 

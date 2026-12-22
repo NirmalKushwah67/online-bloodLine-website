@@ -102,15 +102,13 @@ elif IS_VERCEL and 'test' not in sys.argv:
         "DATABASE_URL must be set to a permanent PostgreSQL database on Vercel (SQLite in /tmp is disabled)."
     )
 else:
-    USE_MYSQL_ENV = os.environ.get('USE_MYSQL', 'True').lower() in ('true', '1', 't')
+    USE_MYSQL_ENV = os.environ.get('USE_MYSQL', 'False').lower() in ('true', '1', 't')
     DB_HOST = os.environ.get('DB_HOST', '127.0.0.1')
     DB_USER = os.environ.get('DB_USER', 'root')
     DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
     DB_NAME = os.environ.get('DB_NAME', 'blood_finder_db')
     DB_PORT = os.environ.get('DB_PORT', '3306')
 
-    # Smart Connection Probe: Check if MySQL is reachable and credentials are valid
-    can_connect_mysql = False
     if USE_MYSQL_ENV:
         try:
             import pymysql
@@ -124,11 +122,12 @@ else:
             cursor = conn.cursor()
             cursor.execute(f"CREATE DATABASE IF NOT EXISTS `{DB_NAME}` CHARACTER SET utf8mb4;")
             conn.close()
-            can_connect_mysql = True
-        except Exception:
-            can_connect_mysql = False
+        except Exception as exc:
+            raise ImproperlyConfigured(
+                f"USE_MYSQL is enabled, but could not connect to MySQL at {DB_HOST}:{DB_PORT} "
+                f"({type(exc).__name__}). Set USE_MYSQL=False to use SQLite locally."
+            ) from exc
 
-    if can_connect_mysql:
         DATABASES = {
             'default': {
                 'ENGINE': 'django.db.backends.mysql',
@@ -198,6 +197,9 @@ WHITENOISE_USE_FINDERS = True
 # Media files
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Allow cross-origin Referer origin for OpenStreetMap tile requests
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
 # Production security settings (active when DEBUG=False)
 if not DEBUG:

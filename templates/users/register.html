@@ -70,11 +70,17 @@
                 </div>
             </div>
 
+            <div class="form-group">
+                <label class="form-label" for="id_date_of_birth">Date of Birth * (Must be 18+)</label>
+                {{ form.date_of_birth }}
+                {% for error in form.date_of_birth.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ error }}</div>{% endfor %}
+            </div>
+
             <div class="grid-2">
                 <div class="form-group">
                     <label class="form-label" for="id_password">Password *</label>
                     {{ form.password }}
-                    {% if form.password.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ form.password.errors.0 }}</div>{% endif %}
+                    {% for error in form.password.errors %}<div style="color: var(--danger); font-size: 0.85rem;">{{ error }}</div>{% endfor %}
                 </div>
 
                 <div class="form-group">

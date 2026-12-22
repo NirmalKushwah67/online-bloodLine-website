@@ -1,3 +1,6 @@
+from core.constants import TARGET_CITIES
+
+
 def global_stats(request):
     """Global template context processor for site-wide statistics."""
     try:
@@ -20,4 +23,5 @@ def global_stats(request):
         'STAT_ACTIVE_REQUESTS': active_requests,
         'STAT_TOTAL_HOSPITALS': total_hospitals,
         'STAT_FULFILLED_REQUESTS': fulfilled_requests,
+        'TARGET_CITIES': TARGET_CITIES,
     }

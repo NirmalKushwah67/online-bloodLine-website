@@ -24,6 +24,14 @@ class User(AbstractUser):
     user_type = models.CharField(
         max_length=20, choices=USER_TYPE_CHOICES, default='DONOR'
     )
+    hospital = models.ForeignKey(
+        'hospitals.Hospital',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='staff_users',
+        help_text='Linked hospital or blood bank for HOSPITAL accounts (admin-only).',
+    )
     phone_number = models.CharField(max_length=15, blank=True, null=True)
     blood_group = models.CharField(
         max_length=5, choices=BLOOD_GROUP_CHOICES, blank=True, null=True

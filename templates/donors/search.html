@@ -6,7 +6,7 @@
 <div class="container">
     <div style="margin-bottom: 2rem;">
         <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">Find Voluntary Blood Donors</h1>
-        <p style="color: var(--text-secondary);">Search verified voluntary blood donors by blood group and city location.</p>
+        <p style="color: var(--text-secondary);">Search registered voluntary blood donors by blood group and city location.</p>
     </div>
 
     <!-- Search & Filter Card -->
@@ -30,7 +30,12 @@
 
             <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" for="city">City / Location</label>
-                <input type="text" name="city" id="city" value="{{ selected_city }}" class="form-control" placeholder="e.g. Ahmedabad, Mumbai, Delhi">
+                <select name="city" id="city" class="form-select">
+                    <option value="">All Cities</option>
+                    {% for c in TARGET_CITIES %}
+                        <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
             </div>
 
             <div class="form-group" style="margin-bottom: 0; display: flex; align-items: center; height: 100%; padding-top: 1.5rem;">
@@ -48,9 +53,14 @@
     </div>
 
     <!-- Results Meta -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-        <div style="font-size: 0.95rem; color: var(--text-secondary);">
-            Found <strong>{{ total_count }}</strong> registered donor(s) matching your criteria.
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+            <div style="font-size: 0.95rem; color: var(--text-secondary);">
+                Found <strong>{{ total_count }}</strong> registered donor(s) matching your criteria.
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.25rem;">
+                Final eligibility is decided by the hospital or blood bank after screening.
+            </div>
         </div>
         <div>
             <a href="{% url 'core:map' %}" class="btn btn-outline-primary btn-sm">&#x1F5FA;&#xFE0F; View on Live Map</a>
@@ -78,11 +88,19 @@
 
                     <div class="donor-info">
                         <div class="donor-info-item">
-                            <span>&#x1F551;</span> Status: 
+                            <span>&#x1F551;</span> Availability: 
                             {% if donor.is_available %}
                                 <span class="badge badge-success">Available Now</span>
                             {% else %}
                                 <span class="badge badge-warning">Unavailable</span>
+                            {% endif %}
+                        </div>
+                        <div class="donor-info-item">
+                            <span>&#x2705;</span> Eligibility:
+                            {% if donor.is_eligible_by_gap %}
+                                <span class="badge badge-success">Eligible</span>
+                            {% else %}
+                                <span class="badge badge-warning">Not eligible until {{ donor.next_eligible_date|date:"d M Y" }}</span>
                             {% endif %}
                         </div>
                         <div class="donor-info-item">

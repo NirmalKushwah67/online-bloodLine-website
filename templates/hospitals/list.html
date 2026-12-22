@@ -9,7 +9,7 @@
             <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
                 Hospitals & Regional Blood Banks
             </h1>
-            <p style="color: var(--text-secondary);">Browse verified medical facilities, blood bank stock levels, and emergency contacts.</p>
+            <p style="color: var(--text-secondary);">Browse listed medical facilities, blood bank stock levels, and emergency contacts.</p>
         </div>
         <div style="display: flex; gap: 0.5rem;">
             <a href="{% url 'hospitals:centers' %}" class="btn btn-outline-primary btn-sm">Regional Blood Banks Only</a>
@@ -27,7 +27,12 @@
 
             <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" for="city">City / Region</label>
-                <input type="text" name="city" id="city" value="{{ selected_city }}" class="form-control" placeholder="e.g. Ahmedabad, Delhi">
+                <select name="city" id="city" class="form-select">
+                    <option value="">All Cities</option>
+                    {% for c in TARGET_CITIES %}
+                        <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
@@ -76,6 +81,15 @@
                                 <span>&#x1F691;</span> <strong>Emergency:</strong> <a href="tel:{{ hospital.emergency_phone }}" style="color: var(--danger); font-weight: 700;">{{ hospital.emergency_phone }}</a>
                             </div>
                         {% endif %}
+                        <div class="donor-info-item">
+                            <span>&#x1F4E6;</span> <strong>Stock:</strong> {{ hospital.total_stock_units }} unit(s)
+                            {% if hospital.latest_stock_update %}
+                                &bull; Last updated {{ hospital.latest_stock_update|date:"d M Y, h:i A" }}
+                            {% endif %}
+                        </div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">
+                            Call to confirm availability.
+                        </div>
                     </div>
                 </div>
 

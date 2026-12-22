@@ -3,7 +3,10 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 
+from core.views import rate_limited_admin_login
+
 urlpatterns = [
+    path('admin/login/', rate_limited_admin_login),
     path('admin/', admin.site.urls),
     path('', include(('core.urls', 'core'), namespace='core')),
     path('users/', include(('users.urls', 'users'), namespace='users')),

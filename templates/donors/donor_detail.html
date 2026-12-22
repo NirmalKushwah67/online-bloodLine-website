@@ -41,7 +41,16 @@
                     <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Date of Birth:</strong> {{ donor.date_of_birth|date:"d M Y"|default:"Not specified" }}</p>
                 {% endif %}
                 <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Last Donation:</strong> {{ donor.last_donation_date|date:"d M Y"|default:"First-time donor" }}</p>
-                <p style="font-size: 0.9rem;"><strong>Total Donations:</strong> {{ donor.total_donations }} donation(s)</p>
+                <p style="font-size: 0.9rem; margin-bottom: 0.4rem;">
+                    <strong>Eligibility:</strong>
+                    {% if donor.is_eligible_by_gap %}
+                        <span class="badge badge-success">Eligible</span>
+                    {% else %}
+                        <span class="badge badge-warning">Not eligible until {{ donor.next_eligible_date|date:"d M Y" }}</span>
+                    {% endif %}
+                </p>
+                <p style="font-size: 0.9rem; margin-bottom: 0.4rem;"><strong>Total Donations:</strong> {{ donor.total_donations }} donation(s)</p>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0;">Final eligibility is decided by the hospital or blood bank after screening.</p>
             </div>
 
             <div style="background: var(--surface); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
@@ -60,9 +69,11 @@
                 {% else %}
                     <div style="text-align: center; padding: 1rem; background: white; border-radius: var(--radius-sm); border: 1px dashed var(--border);">
                         <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
-                            &#x1F512; Contact details are protected. Please login or register to view direct phone numbers.
+                            &#x1F512; Contact details are visible only to the donor, administrators, or requesters who have accepted an offer from this donor.
                         </p>
-                        <a href="{% url 'users:login' %}?next={{ request.path }}" class="btn btn-primary btn-sm">Login to View Contact</a>
+                        {% if not user.is_authenticated %}
+                            <a href="{% url 'users:login' %}?next={{ request.path }}" class="btn btn-primary btn-sm">Login to Continue</a>
+                        {% endif %}
                     </div>
                 {% endif %}
             </div>
@@ -78,9 +89,9 @@
         {% endif %}
     </div>
 
-    <!-- Verified Donation History -->
+    <!-- Donation History -->
     <div class="card">
-        <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem;">Verified Donation History</h2>
+        <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem;">Donation History</h2>
         {% if donations %}
             <div class="table-responsive">
                 <table class="table">

@@ -5,12 +5,26 @@ function initBloodFinderMap(containerId, options = {}) {
     const mapElement = document.getElementById(containerId);
     if (!mapElement || typeof L === 'undefined') return;
 
-    // Default center (India center or Ahmedabad/Delhi center)
-    const defaultLat = options.lat || 23.0225;
-    const defaultLng = options.lng || 72.5714;
-    const defaultZoom = options.zoom || 11;
+    // Target Malwa-Nimar region coordinates:
+    // Indore, Khargone, Mhow (Dr. Ambedkar Nagar), Pithampur, Dewas, Ujjain, Dhar
+    const TARGET_CITY_COORDS = [
+        [22.7196, 75.8577], // Indore
+        [21.8235, 75.6102], // Khargone
+        [22.5524, 75.7565], // Mhow (Dr. Ambedkar Nagar)
+        [22.6133, 75.6807], // Pithampur
+        [22.9676, 76.0534], // Dewas
+        [23.1765, 75.7885], // Ujjain
+        [22.6013, 75.3025], // Dhar
+    ];
+
+    // Default center (Indore & nearby Malwa-Nimar cities)
+    const defaultLat = options.lat || 22.7196;
+    const defaultLng = options.lng || 75.8577;
+    const defaultZoom = options.zoom || 9;
 
     const map = L.map(containerId).setView([defaultLat, defaultLng], defaultZoom);
+    const regionBounds = L.latLngBounds(TARGET_CITY_COORDS);
+    map.fitBounds(regionBounds, { padding: [30, 30] });
 
     // OpenStreetMap Tile Layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -78,10 +92,6 @@ function initBloodFinderMap(containerId, options = {}) {
                 });
 
                 markersGroup.addTo(map);
-
-                if (data.hospitals.length > 0) {
-                    map.fitBounds(markersGroup.getBounds(), { padding: [30, 30] });
-                }
             }
         })
         .catch(err => console.error("Map JSON fetch error:", err));
