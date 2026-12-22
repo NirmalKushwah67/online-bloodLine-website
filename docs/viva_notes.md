@@ -44,5 +44,5 @@
 14. **Why did OpenStreetMap tiles show "403 Access blocked" and how was it fixed?**
     Django's default `Referrer-Policy: same-origin` strips the `Referer` header on cross-origin tile requests, violating OpenStreetMap's tile usage policy. Setting `SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'` in `config/settings.py` sends the origin safely and restores tile loading.
 
-15. **How does database selection work between local dev and production?**
-    In `config/settings.py`, `DATABASE_URL` selects PostgreSQL (`dj-database-url` + `psycopg[binary]`) for production on Vercel (and raises `ImproperlyConfigured` if `VERCEL` is set without `DATABASE_URL`). Locally, `USE_MYSQL` defaults to `False` (SQLite `db.sqlite3`); if `USE_MYSQL=True` and MySQL is unreachable, Django raises `ImproperlyConfigured` instead of silently switching to SQLite.
+15. **Which database does BloodLine+ use and why?**
+    In `config/settings.py`, BloodLine+ uses Django's default **SQLite** database (`db.sqlite3`) so the college major project runs locally on Windows/VS Code with zero external database server setup. For long-term serverless deployments like Vercel (where local files are not persisted), a hosted database such as PostgreSQL should be configured.

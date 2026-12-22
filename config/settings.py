@@ -86,69 +86,13 @@ ASGI_APPLICATION = 'config.asgi.application'
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
 IS_VERCEL = 'VERCEL' in os.environ
-DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
 
-if DATABASE_URL:
-    import dj_database_url
-    DATABASES = {
-        'default': dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=600,
-            ssl_require=not DEBUG,
-        )
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
-elif IS_VERCEL and 'test' not in sys.argv:
-    raise ImproperlyConfigured(
-        "DATABASE_URL must be set to a permanent PostgreSQL database on Vercel (SQLite in /tmp is disabled)."
-    )
-else:
-    USE_MYSQL_ENV = os.environ.get('USE_MYSQL', 'False').lower() in ('true', '1', 't')
-    DB_HOST = os.environ.get('DB_HOST', '127.0.0.1')
-    DB_USER = os.environ.get('DB_USER', 'root')
-    DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
-    DB_NAME = os.environ.get('DB_NAME', 'blood_finder_db')
-    DB_PORT = os.environ.get('DB_PORT', '3306')
-
-    if USE_MYSQL_ENV:
-        try:
-            import pymysql
-            conn = pymysql.connect(
-                host=DB_HOST,
-                user=DB_USER,
-                password=DB_PASSWORD,
-                port=int(DB_PORT),
-                connect_timeout=2
-            )
-            cursor = conn.cursor()
-            cursor.execute(f"CREATE DATABASE IF NOT EXISTS `{DB_NAME}` CHARACTER SET utf8mb4;")
-            conn.close()
-        except Exception as exc:
-            raise ImproperlyConfigured(
-                f"USE_MYSQL is enabled, but could not connect to MySQL at {DB_HOST}:{DB_PORT} "
-                f"({type(exc).__name__}). Set USE_MYSQL=False to use SQLite locally."
-            ) from exc
-
-        DATABASES = {
-            'default': {
-                'ENGINE': 'django.db.backends.mysql',
-                'NAME': DB_NAME,
-                'USER': DB_USER,
-                'PASSWORD': DB_PASSWORD,
-                'HOST': DB_HOST,
-                'PORT': DB_PORT,
-                'OPTIONS': {
-                    'charset': 'utf8mb4',
-                    'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-                },
-            }
-        }
-    else:
-        DATABASES = {
-            'default': {
-                'ENGINE': 'django.db.backends.sqlite3',
-                'NAME': BASE_DIR / 'db.sqlite3',
-            }
-        }
+}
 
 # Password validation
 # https://docs.djangoproject.com/en/5.0/ref/settings/#auth-password-validators

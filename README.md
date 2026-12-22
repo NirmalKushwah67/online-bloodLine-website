@@ -69,21 +69,17 @@ An emergency blood finder and blood donation management platform built with **Py
 ## Technology Stack
 
 - **Backend:** Python 3.10+ (tested locally on Python 3.13) & Django (`>=5.0,<6.1`)
-- **Database:**
-  - **Production (Vercel):** PostgreSQL via `DATABASE_URL` (`dj-database-url` + `psycopg[binary]`)
-  - **Local Development:** SQLite (`db.sqlite3`, default with `USE_MYSQL=False`) or MySQL (`PyMySQL`, when `USE_MYSQL=True`; raises `ImproperlyConfigured` if unreachable instead of silently falling back to SQLite)
+- **Database:** SQLite (`db.sqlite3`) — Django's default database, zero extra database server needed.
 - **Static Files:** WhiteNoise (`CompressedStaticFilesStorage`, `WHITENOISE_USE_FINDERS = True`)
 - **Frontend:** Django Templates, Vanilla CSS3, Vanilla JavaScript (ES6+), Leaflet 1.9.4 + OpenStreetMap
 - **Environment & Images:** `python-dotenv`, `Pillow`
 
 ---
 
-## Setup & Installation (Local Development)
+## Setup & Installation (Windows + VS Code)
 
-### 1. Open the Project Folder
-```powershell
-cd "<path-to-project>\bloodline"
-```
+### 1. Open the Project in VS Code
+Open VS Code, choose **File -> Open Folder...**, and select the project folder (`bloodline`). Then open a terminal in VS Code (**Terminal -> New Terminal**).
 
 ### 2. Create & Activate a Virtual Environment
 ```powershell
@@ -97,23 +93,17 @@ pip install -r requirements.txt
 ```
 
 ### 4. Configure Environment Variables (`.env`)
-Copy `.env.example` to `.env` and fill in your local values (never commit `.env` to Git):
+Copy `.env.example` to `.env` and fill in your local values (never commit `.env` or `db.sqlite3` to Git):
 
 ```env
 DEBUG=True
 SECRET_KEY=<generate-a-long-random-secret-key>
 ALLOWED_HOSTS=localhost,127.0.0.1
+```
 
-# Local Database: SQLite (USE_MYSQL=False) or MySQL (USE_MYSQL=True)
-USE_MYSQL=False
-DB_NAME=blood_finder_db
-DB_USER=root
-DB_PASSWORD=
-DB_HOST=127.0.0.1
-DB_PORT=3306
-
-# Production PostgreSQL (required on Vercel; leave unset for local SQLite/MySQL)
-# DATABASE_URL=postgresql://<user>:<password>@<host>/<dbname>?sslmode=require
+Generate a random secret key anytime with:
+```powershell
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
 ### 5. Run Migrations & Create an Admin Account
@@ -137,36 +127,25 @@ python manage.py collectstatic --noinput
 python manage.py runserver
 ```
 
-- App: `http://127.0.0.1:8000/` (use another port such as `8001` if port `8000` is busy)
+- App: `http://127.0.0.1:8000/` (use `python manage.py runserver 8001` if port `8000` is busy)
 - Admin Panel: `http://127.0.0.1:8000/admin/`
 
 ---
 
-## Production Notes (Vercel + PostgreSQL)
+## Deployment Note
 
-- `vercel.json` routes all requests to `config/wsgi.py`.
-- Set these environment variables in Vercel Project Settings:
-  - `DEBUG=False`
-  - `SECRET_KEY=<strong-random-50+-char-secret>`
-  - `ALLOWED_HOSTS=.vercel.app,<your-domain>`
-  - `DATABASE_URL=<postgresql-connection-string>`
-- Without `DATABASE_URL`, the app raises `ImproperlyConfigured` when `VERCEL` is set (ephemeral `/tmp/db.sqlite3` is disabled).
-- Generate a secret key locally with:
-  ```powershell
-  python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-  ```
-- Back up your database before running production migrations (`pg_dump "<DATABASE_URL>" > backup.sql`).
+This project is configured for simple local SQLite (`db.sqlite3`) development for college submission. Because serverless hosts like Vercel do not persist local SQLite files across restarts, use a hosted database (e.g., PostgreSQL) if deploying long-term in production.
 
 ---
 
 ## Running Tests
 
-Run the Django test suite (`core/tests.py`, `blood_requests/tests.py`, `donors/tests.py`, `hospitals/tests.py` — 57 tests total):
+Run the Django test suite (`core/tests.py`, `blood_requests/tests.py`, `donors/tests.py`, `hospitals/tests.py` — 56 tests total):
 ```powershell
 python manage.py test
 ```
 
-Run Django deployment checks with production environment variables set:
+Run Django deployment checks with `DEBUG=False` and a strong `SECRET_KEY`:
 ```powershell
 python manage.py check --deploy
 ```
@@ -184,7 +163,6 @@ bloodline/
 ├── .gitignore
 ├── README.md
 ├── seed_data.py
-├── setup_mysql.py
 ├── hospitals_template.csv
 ├── config/             # Settings, root URLs, WSGI/ASGI entrypoints
 ├── core/               # Home, about, contact, map, constants, validators, rate limiter, tests

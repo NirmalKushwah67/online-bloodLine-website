@@ -1,13 +1,13 @@
 # BloodLine+ — Test Cases & Verification Results
 
-Run command (local SQLite):
+Run command:
 ```powershell
-$env:USE_MYSQL='False'; python manage.py test
+python manage.py test
 ```
 
 *(Result summary updated at the bottom of this file from the latest test run.)*
 
-## `core/tests.py` (29 tests)
+## `core/tests.py` (28 tests)
 
 | Test Method | What It Checks | Expected Result |
 | :--- | :--- | :--- |
@@ -39,7 +39,6 @@ $env:USE_MYSQL='False'; python manage.py test
 | `test_email_login_and_duplicate_email_blocked` | Email login, duplicate email on signup/profile, ambiguous legacy email | Unique email login works; duplicates blocked; ambiguous asks for username |
 | `test_xff_ignored_off_vercel_and_trusted_on_vercel` | `get_client_ip()` with spoofed `X-Forwarded-For` | Ignored when `IS_VERCEL=False`; trusted when `True` |
 | `test_admin_login_rate_limited` | 6 POST attempts to `/admin/login/` | 6th returns HTTP 429 |
-| `test_use_mysql_unreachable_raises_instead_of_sqlite_fallback` | Import `config.settings` with `USE_MYSQL=True` and closed port | Exits non-zero with `ImproperlyConfigured` |
 
 ## `blood_requests/tests.py` (13 tests)
 
@@ -87,5 +86,5 @@ $env:USE_MYSQL='False'; python manage.py test
 ---
 
 ## Latest Run Result
-- Command: `$env:USE_MYSQL='False'; python manage.py test`
-- Result: **57/57 tests passed — `OK`** (`Ran 57 tests in 81.846s`, `System check identified no issues (0 silenced)`).
+- Command: `python manage.py test`
+- Result: **56/56 tests passed — `OK`** (`Ran 56 tests in 80.517s`, `System check identified no issues (0 silenced)`).

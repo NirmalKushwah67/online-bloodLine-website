@@ -2,7 +2,7 @@
 
 ## Preparation (Before Demo)
 ```powershell
-# In .env (local): DEBUG=True, USE_MYSQL=False, strong SECRET_KEY
+# In .env (local): DEBUG=True, strong SECRET_KEY, ALLOWED_HOSTS=localhost,127.0.0.1
 $env:SEED_ADMIN_PASSWORD = "<choose-local-admin-password>"
 $env:SEED_DEMO_PASSWORD  = "<choose-local-demo-password>"
 python manage.py migrate

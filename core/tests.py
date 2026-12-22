@@ -672,20 +672,3 @@ class BloodLineSystemTests(TestCase):
             self.assertNotEqual(resp.status_code, 429)
         blocked_resp = self.client.post(url, {'username': 'badadmin', 'password': 'WrongPassword'})
         self.assertEqual(blocked_resp.status_code, 429)
-
-    def test_use_mysql_unreachable_raises_instead_of_sqlite_fallback(self):
-        import os, subprocess, sys
-        env = os.environ.copy()
-        env['USE_MYSQL'] = 'True'
-        env['DB_HOST'] = '127.0.0.1'
-        env['DB_PORT'] = '1'  # closed port
-        env['DEBUG'] = 'True'
-        proc = subprocess.run(
-            [sys.executable, '-c', 'import config.settings'],
-            env=env,
-            capture_output=True,
-            text=True,
-        )
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn('ImproperlyConfigured', proc.stderr)
-        self.assertIn('USE_MYSQL is enabled', proc.stderr)
