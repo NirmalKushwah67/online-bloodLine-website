@@ -183,7 +183,7 @@ bloodline/
 - [docs/er_diagram.md](docs/er_diagram.md) — Mermaid ER diagram of all 8 models.
 - [docs/flowcharts.md](docs/flowcharts.md) — Registration/login, posting a request, and offer/accept/complete flowcharts.
 - [docs/use_cases.md](docs/use_cases.md) — Actors and use cases matrix.
-- [docs/testing.md](docs/testing.md) — Table of all 57 automated tests and latest run result.
+- [docs/testing.md](docs/testing.md) — Table of all 56 automated tests and latest run result.
 - [docs/demo_script.md](docs/demo_script.md) — 5-minute step-by-step viva demo script with seeded usernames.
 - [docs/viva_notes.md](docs/viva_notes.md) — 15 viva questions and short code-grounded answers.
 
