@@ -134,7 +134,9 @@ python manage.py runserver
 
 ## Deployment Note
 
-Runs locally with SQLite; for online hosting use a host that supports persistent storage or a hosted PostgreSQL database.
+Vercel deployment is a demo; its data is temporary.
+
+When `VERCEL` is set, `config/settings.py` stores SQLite at `/tmp/db.sqlite3` and `config/wsgi.py` automatically runs migrations (and seeds `(Demo)` data only when `DEMO_MODE=True`). Locally, `db.sqlite3` in the project folder is used unchanged.
 
 ---
 
@@ -158,6 +160,7 @@ python manage.py check --deploy
 bloodline/
 ├── manage.py
 ├── requirements.txt
+├── vercel.json
 ├── .env.example
 ├── .gitignore
 ├── README.md
@@ -191,7 +194,8 @@ bloodline/
 ## Limitations
 
 - **No email or SMS notifications:** Offers, acceptances, declines, completions, and contact form submissions do not trigger emails, SMS, or push notifications.
-- **In-memory rate limiting:** `CACHES` is not configured, so Django uses `LocMemCache`. Rate-limit counters reset on server restarts.
+- **Per-instance rate limiting:** `CACHES` is not configured, so Django uses `LocMemCache`. Rate-limit counters reset on restarts and are not shared across multiple serverless instances.
+- **Ephemeral media storage on Vercel:** `STORAGES['default']` uses local `FileSystemStorage` (`MEDIA_ROOT`), so uploaded `profile_picture` and `Hospital.image` files do not persist on Vercel.
 - **Manual blood stock updates:** `BloodStock` levels are updated manually by linked `HOSPITAL` users (via `/hospitals/stock-dashboard/`) or admins (in Django Admin); there is no live hospital ERP/e-RaktKosh integration.
 - **No CSV import command yet:** `hospitals_template.csv` provides the header schema, but there is no Django management command to bulk-import rows from it.
 - **Incomplete UI hooks:** `blood_centers_view` supports `?city=`, but `templates/hospitals/centers.html` has no city filter form; `DonationRecordForm` is defined but unused.
@@ -202,7 +206,8 @@ bloodline/
 
 ## Future Scope
 
-- Integrate persistent cloud media storage (e.g., Cloudinary or S3-compatible storage) for uploaded images if hosted online.
+- Integrate persistent cloud media storage (e.g., Cloudinary or Cloudflare R2 / S3) for uploaded images.
+- Configure a shared Redis cache (e.g., Upstash) for distributed rate limiting on serverless deployments.
 - Add email/SMS notifications for new blood requests, donor offers, and offer status updates.
 - Add a Django management command to validate and bulk-import hospitals/blood banks from `hospitals_template.csv`.
 - Add donation logging UI using `DonationRecordForm`.

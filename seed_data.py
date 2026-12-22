@@ -2,31 +2,31 @@ import os
 import django
 from datetime import date, timedelta
 
-# Set up Django Environment
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
-django.setup()
-
-from django.conf import settings
-from django.utils import timezone
-from django.utils.crypto import get_random_string
-from users.models import User
-from donors.models import DonorProfile, DonationRecord
-from blood_requests.models import BloodRequest
-from hospitals.models import Hospital, BloodStock
-
 
 def _resolve_password(env_var_name):
     value = os.environ.get(env_var_name)
     if value:
         return value, f"environment variable {env_var_name}"
+    from django.utils.crypto import get_random_string
     return get_random_string(20), f"randomly generated (set {env_var_name} to choose a local password)"
 
 
-def run_seed():
-    if os.environ.get('VERCEL') or not settings.DEBUG:
+def seed_demo_records(allow_demo_mode=False, quiet=False):
+    from django.conf import settings
+    from django.utils import timezone
+    from users.models import User
+    from donors.models import DonorProfile, DonationRecord
+    from blood_requests.models import BloodRequest
+    from hospitals.models import Hospital, BloodStock
+
+    if allow_demo_mode:
+        if os.environ.get('DEMO_MODE', '').lower() not in ('true', '1', 't'):
+            raise RuntimeError("DEMO_MODE=True is required for automatic demo seeding.")
+    elif os.environ.get('VERCEL') or not settings.DEBUG:
         raise RuntimeError("Demo seed_data.py must never run in production (DEBUG=False or VERCEL).")
 
-    print("=== SEEDING (Demo) DATA FOR LOCAL DEVELOPMENT ONLY ===")
+    if not quiet:
+        print("=== SEEDING (Demo) DATA FOR LOCAL DEVELOPMENT ONLY ===")
     today = timezone.localdate()
     admin_password, admin_pw_source = _resolve_password('SEED_ADMIN_PASSWORD')
     demo_password, demo_pw_source = _resolve_password('SEED_DEMO_PASSWORD')
@@ -334,15 +334,22 @@ def run_seed():
         },
     )
 
-    print("Seeded summary:")
-    print(f"  Blood banks (Demo) : {len(demo_blood_banks)} (with sample stock)")
-    print(f"  Admin username     : admin | password source: {admin_pw_source}")
-    print(f"  Hospital username  : demo_hospital_indore | linked to: {primary_bank.name} | password source: {demo_pw_source}")
-    print(f"  Donor usernames    : demo_donor_indore (O-), demo_donor_khargone (B+), demo_donor_mhow (A+, in cooldown) | password source: {demo_pw_source}")
-    print(f"  Requester usernames: demo_requester_1, demo_requester_2 | password source: {demo_pw_source}")
-    print("  Active requests    : 2 (O+ EMERGENCY in Indore, B+ HIGH in Ujjain)")
-    print("=== (Demo) SEEDING COMPLETE ===")
+    if not quiet:
+        print("Seeded summary:")
+        print(f"  Blood banks (Demo) : {len(demo_blood_banks)} (with sample stock)")
+        print(f"  Admin username     : admin | password source: {admin_pw_source}")
+        print(f"  Hospital username  : demo_hospital_indore | linked to: {primary_bank.name} | password source: {demo_pw_source}")
+        print(f"  Donor usernames    : demo_donor_indore (O-), demo_donor_khargone (B+), demo_donor_mhow (A+, in cooldown) | password source: {demo_pw_source}")
+        print(f"  Requester usernames: demo_requester_1, demo_requester_2 | password source: {demo_pw_source}")
+        print("  Active requests    : 2 (O+ EMERGENCY in Indore, B+ HIGH in Ujjain)")
+        print("=== (Demo) SEEDING COMPLETE ===")
+
+
+def run_seed():
+    seed_demo_records(allow_demo_mode=False, quiet=False)
 
 
 if __name__ == '__main__':
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+    django.setup()
     run_seed()
